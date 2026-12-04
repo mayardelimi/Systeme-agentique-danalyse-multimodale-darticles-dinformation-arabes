@@ -1,0 +1,38 @@
+# Zero-shot prompts (English: they are encoded by the CLIP text tower of clip-ViT-B-32).
+# Edit/add prompts freely; no training is involved.
+logit_scale: 100          # CLIP temperature used for the softmax over categories
+categories:
+  sports:
+    - "a photo of football players on a pitch"
+    - "a photo of a sports match in a stadium"
+    - "a photo of athletes competing in a sports event"
+  politics:
+    - "a photo of politicians at a press conference"
+    - "a photo of a parliament or a government meeting"
+    - "a photo of people voting in an election"
+    - "a photo of a political rally with flags"
+  finance:
+    - "a photo of stock market charts and financial graphs"
+    - "a photo of banknotes and coins"
+    - "a photo of a bank, a trading floor or business buildings"
+  tech:
+    - "a photo of a computer and software code on a screen"
+    - "a photo of a smartphone, a robot or artificial intelligence"
+    - "a photo of an electronic circuit board or a data center"
+  medical:
+    - "a photo of a doctor in a hospital"
+    - "a photo of medical equipment and a patient"
+    - "a photo of a laboratory with medicine and test tubes"
+  religion:
+    - "a photo of a mosque"
+    - "a photo of people praying"
+    - "a photo of the Kaaba and pilgrims"
+  culture:
+    - "a photo of an art exhibition or a museum"
+    - "a photo of a theatre or traditional music performance"
+    - "a photo of a historical monument or a book fair"
+  generic:
+    - "a portrait photo of a single person"
+    - "a company logo or an icon"
+    - "an old black and white archive photograph"
+    - "a plain background with a text banner"

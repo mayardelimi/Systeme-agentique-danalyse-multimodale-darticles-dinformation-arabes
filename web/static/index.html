@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyse Multimodale d'Articles Arabes — MCP Multi-Agent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Système agentique d'analyse multimodale d'articles d'information arabes</h1>
+      <p class="subtitle">Orchestrateur MCP · SANAD TF-IDF/LinearSVC · BLIP · CLIP Multilingue · LLM</p>
+    </div>
+    <div id="health-pill" class="health-pill">
+      <span id="health-dot" class="dot"></span>
+      <span id="health-text">Connexion au serveur MCP...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- INPUT PANEL -->
+    <section class="card">
+      <h2 class="card-title">Soumettre un article arabe</h2>
+      <form id="analyze-form" novalidate>
+        <div class="field">
+          <label for="title">Titre de l'article (Arabe) *</label>
+          <input id="title" name="title" type="text" class="rtl-input" dir="rtl"
+                 placeholder="أدخل عنوان المقال الإخباري..." required />
+        </div>
+
+        <div class="field">
+          <label for="content">Contenu de l'article (Arabe, min. 5 mots) *</label>
+          <textarea id="content" name="content" class="rtl-input" dir="rtl"
+                    placeholder="الصق نص المقال الإخباري هنا..." required></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="source">Source (optionnel)</label>
+            <input id="source" name="source" type="text" placeholder="ex: MUNIChus, BBC, Youm7" />
+          </div>
+          <div class="field">
+            <label for="published_date">Date (optionnel)</label>
+            <input id="published_date" name="published_date" type="date" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="mode">Mode d'orchestration</label>
+          <select id="mode" name="mode">
+            <option value="multi">Multi-agent (LLM + MCP)</option>
+            <option value="single">Single-agent (LLM + MCP)</option>
+            <option value="deterministic">Déterministe (MCP sans LLM)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="image">Image associée (optionnel — JPG, PNG, WEBP, &lt; 15 Mo)</label>
+          <div class="upload-box">
+            <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif" />
+            <div id="upload-preview" class="preview-wrap hidden">
+              <img id="upload-preview-img" alt="Aperçu de l'image sélectionnée" />
+            </div>
+          </div>
+        </div>
+
+        <div id="form-error" class="status-banner error hidden"></div>
+
+        <div class="btn-row">
+          <button id="submit-btn" type="submit" class="btn-primary">Lancer l'analyse multimodale</button>
+          <button id="clear-btn" type="button" class="btn-secondary">Réinitialiser</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RESULTS DASHBOARD -->
+    <section class="results-col">
+      <div id="loading-banner" class="status-banner hidden">
+        Analyse en cours via le serveur MCP (classification texte, analyse image BLIP/CLIP, vérification de cohérence et synthèse)...
+      </div>
+
+      <div id="empty-state" class="card">
+        <h2 class="card-title">Tableau de bord des résultats</h2>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">
+          Soumettez un article arabe (avec ou sans image) pour afficher la classification SANAD, les mots-clés,
+          le résumé, l'analyse visuelle BLIP/CLIP, la cohérence texte-image, les alertes et le JSON structuré.
+        </p>
+      </div>
+
+      <div id="dashboard" class="results-col hidden">
+        <!-- D. FINAL SYNTHESIS -->
+        <article class="card">
+          <h2 class="card-title">
+            <span>D. Synthèse finale</span>
+            <span id="synth-badges" class="chips"></span>
+          </h2>
+          <p id="synth-text" style="margin: 0; font-size: 0.95rem;"></p>
+        </article>
+
+        <!-- C. TEXT-IMAGE COHERENCE -->
+        <article class="card">
+          <h2 class="card-title">
+            <span>C. Cohérence texte–image</span>
+            <span id="coh-badge" class="badge badge-muted">-</span>
+          </h2>
+          <div class="metric-bar-wrap">
+            <div class="metric-bar-head">
+              <span>Similarité CLIP multilingue</span>
+              <strong id="clip-score-val">-</strong>
+            </div>
+            <div class="bar-track"><div id="clip-bar" class="bar-fill"></div></div>
+          </div>
+          <div class="kv-list">
+            <div class="kv-key">Compatibilité</div><div id="coh-compat">-</div>
+            <div class="kv-key">Règle appliquée</div><div id="coh-rule">-</div>
+            <div class="kv-key">Explication</div><div id="coh-expl">-</div>
+          </div>
+          <ul id="alert-list" class="alert-list"></ul>
+        </article>
+
+        <div class="results-grid">
+          <!-- A. TEXT ANALYSIS -->
+          <article class="card">
+            <h2 class="card-title">
+              <span>A. Analyse du texte</span>
+              <span id="text-cat-badge" class="badge badge-blue">-</span>
+            </h2>
+            <div class="metric-bar-wrap">
+              <div class="metric-bar-head">
+                <span>Confiance classification</span>
+                <strong id="text-conf-val">-</strong>
+              </div>
+              <div class="bar-track"><div id="text-conf-bar" class="bar-fill"></div></div>
+            </div>
+            <div class="field">
+              <label>Top 3 catégories</label>
+              <div id="text-top3" class="chips"></div>
+            </div>
+            <div class="field">
+              <label>Mots-clés extraits</label>
+              <div id="text-keywords" class="chips"></div>
+            </div>
+            <div class="field">
+              <label>Entités nommées</label>
+              <div id="text-entities" class="chips"></div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Résumé extractif (TextRank)</label>
+              <div id="text-summary" class="rtl-box" dir="rtl"></div>
+            </div>
+          </article>
+
+          <!-- B. IMAGE ANALYSIS -->
+          <article class="card">
+            <h2 class="card-title">
+              <span>B. Analyse de l'image</span>
+              <span id="img-cat-badge" class="badge badge-muted">-</span>
+            </h2>
+            <img id="result-img" class="img-result-preview hidden" alt="Image analysée" />
+            <div id="img-none-msg" class="status-banner hidden" style="margin-bottom: 10px;">
+              Aucune image fournie — analyse fondée sur le texte seul.
+            </div>
+            <div class="kv-list">
+              <div class="kv-key">Description (BLIP)</div><div id="img-desc">-</div>
+              <div class="kv-key">Confiance visuelle</div><div id="img-conf">-</div>
+              <div class="kv-key">Image générique</div><div id="img-generic">-</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- E. TECHNICAL DETAILS -->
+        <article class="card">
+          <details>
+            <summary>E. Détails techniques, appels MCP, latence et JSON structuré</summary>
+            <div class="kv-list" style="margin-top: 12px;">
+              <div class="kv-key">Mode exécuté</div><div id="tech-mode">-</div>
+              <div class="kv-key">Schéma Pydantic</div><div id="tech-schema">-</div>
+              <div class="kv-key">Outils LLM</div><div id="tech-llm-tools">-</div>
+              <div class="kv-key">Complétés orchestrateur</div><div id="tech-orch-tools">-</div>
+              <div class="kv-key">Latence outils / LLM</div><div id="tech-latency">-</div>
+            </div>
+            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+              <button id="copy-json-btn" type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;">Copier le JSON</button>
+            </div>
+            <pre id="json-view" class="json-view"></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

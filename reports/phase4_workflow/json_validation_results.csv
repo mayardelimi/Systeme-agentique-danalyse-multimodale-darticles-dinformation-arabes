@@ -1,0 +1,37 @@
+﻿eval_id,dataset,error,schema_valide,mode_executed
+MUNI_ORIG_000_AR01528,MUNIChus,,True,multi
+MUNI_ORIG_001_AR01521,MUNIChus,,True,multi
+MUNI_ORIG_002_AR00774,MUNIChus,,True,multi
+MUNI_ORIG_003_AR00357,MUNIChus,,True,multi
+MUNI_ORIG_004_AR01644,MUNIChus,,True,multi
+MUNI_ORIG_005_AR01816,MUNIChus,,True,multi
+MUNI_ORIG_006_AR01529,MUNIChus,,True,multi
+MUNI_ORIG_007_AR00570,MUNIChus,"RateLimitError: litellm.RateLimitError: RateLimitError: GroqException - {""error"":{""message"":""Rate limit reached for mode",True,multi
+MUNI_ORIG_008_AR01807,MUNIChus,"RateLimitError: litellm.RateLimitError: RateLimitError: GroqException - {""error"":{""message"":""Rate limit reached for mode",True,multi
+MUNI_ORIG_009_AR00563,MUNIChus,,True,multi
+MUNI_ORIG_010_AR01516,MUNIChus,,True,multi
+MUNI_ORIG_011_AR01662,MUNIChus,,True,multi
+MUNI_CONS_012_AR00198,MUNIChus,,True,multi
+MUNI_CONS_013_AR00314,MUNIChus,"RateLimitError: litellm.RateLimitError: RateLimitError: GroqException - {""error"":{""message"":""Rate limit reached for mode",True,multi
+MUNI_CONS_014_AR01196,MUNIChus,,True,multi
+MUNI_CONS_015_AR01409,MUNIChus,"RateLimitError: litellm.RateLimitError: RateLimitError: GroqException - {""error"":{""message"":""Rate limit reached for mode",True,multi
+MUNI_CONS_016_AR00642,MUNIChus,,True,multi
+MUNI_CONS_017_AR00654,MUNIChus,,True,multi
+MUNI_CONS_018_AR01516,MUNIChus,"RateLimitError: litellm.RateLimitError: RateLimitError: GroqException - {""error"":{""message"":""Rate limit reached for mode",True,multi
+MUNI_CONS_019_AR01807,MUNIChus,,True,multi
+AMINA_BBC_0003570,AMINA,,True,multi
+AMINA_BBC_0002618,AMINA,,True,multi
+AMINA_CNN_0005344,AMINA,,True,multi
+AMINA_CNN_0002888,AMINA,,True,multi
+AMINA_ElRai_0910112,AMINA,,True,multi
+AMINA_ElRai_0249516,AMINA,,True,multi
+AMINA_ElSharq_0350056,AMINA,,True,multi
+AMINA_ElSharq_0123872,AMINA,,True,multi
+AMINA_Elspahe_0005160,AMINA,RateLimitError,False,
+AMINA_Elspahe_0028890,AMINA,RateLimitError,False,
+AMINA_Hespress_0103642,AMINA,RateLimitError,False,
+AMINA_Hespress_0095326,AMINA,RateLimitError,False,
+AMINA_RT_0006396,AMINA,RateLimitError,False,
+AMINA_RT_0003168,AMINA,RateLimitError,False,
+AMINA_Youm7_0182135,AMINA,RateLimitError,False,
+AMINA_Youm7_0078110,AMINA,RateLimitError,False,

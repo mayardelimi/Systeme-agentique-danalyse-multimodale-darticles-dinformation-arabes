@@ -1,0 +1,10 @@
+﻿dataset,source,records,columns,missing_title,missing_content,missing_category,missing_image,missing_caption,duplicate_articles,full_image_urls,relative_image_paths,image_id_only,words_min,words_median,words_mean,words_p90,words_max
+MUNIChus,MUNIChus_Full,2289,article_id;title;content;image_count;image_paths;captions;original_splits;new_split,0,0,1989,0,0,0,0,6118,0,5,795.0,850.0,1409.6,3509
+AMINA,BBC,7321,Title;Article;Article_Class;Write_By;Published Date,0,0,0,7321,7321,549,0,0,0,34,475.0,567.9,1106.0,3468
+AMINA,CNN,8907,Title;Article;Article_Class;Published Date;Updated Date,0,0,0,8907,8907,586,0,0,0,19,248.0,315.5,625.0,3636
+AMINA,RT,12833,Title;Article;Article_Class;Write_By;Published Date,0,0,0,12833,12833,32,0,0,0,35,170.0,211.5,398.0,2023
+AMINA,Youm7,365351,Title;Article;Article_Class;Write_By;Published Date;Image_id;Caption,0,0,0,0,3178,24079,0,0,365351,92,334.0,399.5,575.0,29926
+AMINA,Hespress,154071,Title;Article;Atricle_Class;Write_By;Date,0,0,0,154071,154071,12110,0,0,0,36,264.0,309.0,543.0,8897
+AMINA,Elspahe,30152,Title;Article;Atrical_Class;Date,0,0,0,30152,30152,27,0,0,0,14,128.0,189.8,364.0,21038
+AMINA,ElRai,956466,title;content;image_path;source;views;publishing_date;category,33,634,0,507161,956466,19164,449220,14,71,0,237.0,326.9,645.0,31678
+AMINA,ElSharq,392139,Title;Body;Image Url;Image Caption;Tags;tag-source;Views;Date;Time;Inner Class;Class,0,0,0,0,282620,34521,0,392139,0,31,211.0,315.8,696.0,6390

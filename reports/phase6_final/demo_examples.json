@@ -1,0 +1,251 @@
+{
+  "1_coherent_matched": {
+    "article": {
+      "id": "web_b0c38f69",
+      "titre": "كريدي سويس: بنوك مركزية تتحرك سريعاً للحفاظ على تدفق السيولة النقدية",
+      "source": "MUNIChus",
+      "date": null,
+      "image_path": "C:\\Users\\TOSHIBA\\AppData\\Local\\Temp\\mcp_upload_mxyvp9ag.jpg"
+    },
+    "pretraitement": {
+      "nb_mots": 614,
+      "nb_caracteres_normalises": 3668
+    },
+    "categorie_texte": {
+      "categorie": "finance",
+      "confiance": 0.9619,
+      "top3": [
+        {
+          "category": "finance",
+          "confidence": 0.9619
+        },
+        {
+          "category": "politics",
+          "confidence": 0.0342
+        },
+        {
+          "category": "sports",
+          "confidence": 0.002
+        }
+      ],
+      "faible_confiance": false
+    },
+    "analyse_texte": {
+      "mots_cles": [
+        "كريدي",
+        "سويس",
+        "سيغنتشر",
+        "سيليكون",
+        "إيداعات",
+        "المصرفي",
+        "بنك",
+        "فالي"
+      ],
+      "entites": null,
+      "resume": "تحركت بنوك مركزية على المستوى العالمي للحفاظ على تدفق الائتمان بعد فترة عدم استقرار في القطاع المصرفي الأمريكي وعملية دمج بنك كريدي سويس. فقد أعلنت ستة بنوك مركزية، من بينها بنك إنجلترا، أنها ستعمل على تعزيز تدفق الدولار الأمريكي عبر النظام المالي العالمي."
+    },
+    "analyse_image": {
+      "description": "a clock hanging from a building",
+      "description_langue": "en",
+      "categorie_visuelle": "finance",
+      "confiance": 0.9408,
+      "top3": [
+        {
+          "categorie": "finance",
+          "confiance": 0.9408
+        },
+        {
+          "categorie": "culture",
+          "confiance": 0.0272
+        },
+        {
+          "categorie": "politics",
+          "confiance": 0.0221
+        }
+      ],
+      "generique": false,
+      "faible_confiance": false
+    },
+    "coherence": {
+      "similarite_clip": 0.2922,
+      "compatibilite_categories": "compatible",
+      "statut": "coherence_elevee",
+      "explication": "Catégories compatibles (« économie / finance » / « économie / finance ») et similarité CLIP 0.292 ≥ 0.27. (seuils PROVISOIRES, non calibrés)",
+      "regle": "table_compatible_et_clip_haut",
+      "seuils": {
+        "haut": 0.27,
+        "bas": 0.18,
+        "provisoire": true
+      }
+    },
+    "synthese": "Article classé dans la catégorie « économie / finance ». Résumé : تحركت بنوك مركزية على المستوى العالمي للحفاظ على تدفق الائتمان بعد فترة عدم استقرار في القطاع المصرفي الأمريكي وعملية دمج بنك كريدي سويس. فقد أعلنت ستة بنوك مركزية، من بينها بنك إنجلترا، أنها ستعمل على تعزيز تدفق الدولار الأمريكي عبر النظام المالي العالمي. L'image (légende automatique en anglais : « a clock hanging from a building ») est cohérente avec le contenu de l'article.",
+    "alertes": [
+      "Outil « analyze_image » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Outil « calculate_similarity » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Entités nommées non calculées (NER indisponible).",
+      "analyse_texte: ner_unavailable: entities could not be computed; do not report entities"
+    ],
+    "meta": {
+      "synthese_source": "modele_deterministe",
+      "image_utilisable_pour_synthese": true,
+      "seuils_provisoires": true,
+      "mode": "multi",
+      "outils_appeles_par_llm": [
+        "classify_text",
+        "analyze_text",
+        "check_coherence",
+        "fuse_results"
+      ],
+      "outils_completes_par_orchestrateur": [
+        "analyze_image",
+        "calculate_similarity"
+      ],
+      "trace": {
+        "run_id": "d51cdf18",
+        "appels_outils": 7,
+        "appels_llm": 8,
+        "latence_outils_ms": 41901.2,
+        "latence_llm_ms": 8414.7,
+        "tokens": 0,
+        "outils": [
+          "preprocess_text",
+          "classify_text",
+          "analyze_text",
+          "analyze_image",
+          "calculate_similarity",
+          "check_coherence",
+          "fuse_results"
+        ]
+      },
+      "schema_valide": true
+    }
+  },
+  "2_contradictory_mismatch": {
+    "article": {
+      "id": "web_a9a538b6",
+      "titre": "اليمن: فيروس كورونا في منطقة حرب",
+      "source": "MUNIChus",
+      "date": null,
+      "image_path": "C:\\Users\\TOSHIBA\\AppData\\Local\\Temp\\mcp_upload_b34br3gf.jpg"
+    },
+    "pretraitement": {
+      "nb_mots": 749,
+      "nb_caracteres_normalises": 4132
+    },
+    "categorie_texte": {
+      "categorie": "politics",
+      "confiance": 0.9599,
+      "top3": [
+        {
+          "category": "politics",
+          "confidence": 0.9599
+        },
+        {
+          "category": "religion",
+          "confidence": 0.0335
+        },
+        {
+          "category": "sports",
+          "confidence": 0.0036
+        }
+      ],
+      "faible_confiance": false
+    },
+    "analyse_texte": {
+      "mots_cles": [
+        "كورونا",
+        "اليمن",
+        "رحلتي",
+        "بكورونا",
+        "الأوكسجين",
+        "الحوثيين",
+        "طارق",
+        "الوباء"
+      ],
+      "entites": null,
+      "resume": "حاولت معرفة ما كان يحدث حقا في اليمن من لندن، لكن ذلك كان شبه مستحيل، إذ أن الحوثيين فرضوا قيوداً شاملة على جميع المناطق التي يسيطرون عليها فلم يتسرب منها أي خبر يخص كورونا. ورغم أن الشباب في معظم  بلدان العالم هم أقل عرضة لمخاطر كورونا إلا أن الأمر ليس كذلك في اليمن."
+    },
+    "analyse_image": {
+      "description": "serena and serena williams",
+      "description_langue": "en",
+      "categorie_visuelle": "sports",
+      "confiance": 0.9882,
+      "top3": [
+        {
+          "categorie": "sports",
+          "confiance": 0.9882
+        },
+        {
+          "categorie": "generic",
+          "confiance": 0.0034
+        },
+        {
+          "categorie": "religion",
+          "confiance": 0.0026
+        }
+      ],
+      "generique": false,
+      "faible_confiance": false
+    },
+    "coherence": {
+      "similarite_clip": 0.2173,
+      "compatibilite_categories": "incompatible",
+      "statut": "coherence_faible",
+      "explication": "Catégories incompatible (« politique » / « sport ») ; similarité CLIP 0.217 (seuil bas 0.18). (seuils PROVISOIRES, non calibrés)",
+      "regle": "table_incompatible_ou_clip_bas",
+      "seuils": {
+        "haut": 0.27,
+        "bas": 0.18,
+        "provisoire": true
+      }
+    },
+    "synthese": "Article classé dans la catégorie « politique ». Résumé : حاولت معرفة ما كان يحدث حقا في اليمن من لندن، لكن ذلك كان شبه مستحيل، إذ أن الحوثيين فرضوا قيوداً شاملة على جميع المناطق التي يسيطرون عليها فلم يتسرب منها أي خبر يخص كورونا. ورغم أن الشباب في معظم  بلدان العالم هم أقل عرضة لمخاطر كورونا إلا أن الأمر ليس كذلك في اليمن. Alerte : incohérence texte-image. Synthèse fondée sur le texte seul ; l'image n'est pas utilisée et ne doit pas être utilisée comme preuve.",
+    "alertes": [
+      "Erreur LLM (agent_texte : RateLimitError) : repli vers l'exécution déterministe.",
+      "Outil « classify_text » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Outil « analyze_text » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Erreur LLM (agent_image : RateLimitError) : repli vers l'exécution déterministe.",
+      "Outil « analyze_image » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Outil « calculate_similarity » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Erreur LLM (agent_fusion : RateLimitError) : repli vers l'exécution déterministe.",
+      "Outil « check_coherence » non appelé par l'agent : exécuté par l'orchestrateur.",
+      "Entités nommées non calculées (NER indisponible).",
+      "analyse_texte: ner_unavailable: entities could not be computed; do not report entities",
+      "Incohérence texte-image : l'article relève de « politique » alors que l'image relève de « sport » (similarité CLIP : 0.217). L'image ne doit pas être utilisée comme preuve.",
+      "Outil « fuse_results » non appelé par l'agent : exécuté par l'orchestrateur."
+    ],
+    "meta": {
+      "synthese_source": "modele_deterministe",
+      "image_utilisable_pour_synthese": false,
+      "seuils_provisoires": true,
+      "mode": "multi",
+      "outils_appeles_par_llm": [],
+      "outils_completes_par_orchestrateur": [
+        "classify_text",
+        "analyze_text",
+        "analyze_image",
+        "calculate_similarity",
+        "check_coherence",
+        "fuse_results"
+      ],
+      "trace": {
+        "run_id": "9a39184e",
+        "appels_outils": 7,
+        "appels_llm": 12,
+        "latence_outils_ms": 1977.7,
+        "latence_llm_ms": 1438.6,
+        "tokens": 0,
+        "outils": [
+          "preprocess_text",
+          "classify_text",
+          "analyze_text",
+          "analyze_image",
+          "calculate_similarity",
+          "check_coherence",
+          "fuse_results"
+        ]
+      },
+      "schema_valide": true
+    }
+  }
+}

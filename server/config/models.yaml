@@ -1,0 +1,13 @@
+# Model configuration for the image tools. Every value can be overridden by an
+# environment variable (see .env.example): CLIP_IMAGE_MODEL, CLIP_TEXT_MODEL,
+# CAPTIONING_ENABLED, BLIP_MODEL, DEVICE.
+device: auto              # auto | cpu | cuda
+# CLIP image tower. Also used for the ENGLISH zero-shot category prompts.
+clip_image_model: clip-ViT-B-32
+# Multilingual (incl. Arabic) text tower, trained to land in the SAME 512-d space
+# as clip-ViT-B-32. Never pair it with another image encoder.
+clip_text_model: sentence-transformers/clip-ViT-B-32-multilingual-v1
+captioning:
+  enabled: true           # false -> analyze_image still works, without description
+  model: Salesforce/blip-image-captioning-base
+  max_new_tokens: 30

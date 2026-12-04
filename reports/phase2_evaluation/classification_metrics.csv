@@ -1,0 +1,18 @@
+﻿dataset,label,precision,recall,f1,accuracy,support,note
+AMINA_test_all_mapped,OVERALL_MACRO,0.6342,0.5449,0.5553,0.6554,2063,errors=1
+AMINA_test_all_mapped,culture,0.9046,0.6646,0.7663,,328,
+AMINA_test_all_mapped,finance,0.9553,0.3808,0.5446,,449,
+AMINA_test_all_mapped,medicine,0.7225,0.4935,0.5864,,306,
+AMINA_test_all_mapped,politics,0.4213,0.8593,0.5654,,327,
+AMINA_test_all_mapped,religion,0.0,0.0,0.0,,0,
+AMINA_test_all_mapped,sport,0.9387,0.9673,0.9528,,459,
+AMINA_test_all_mapped,technology,0.4971,0.4485,0.4715,,194,
+AMINA_source_BBC,OVERALL_MACRO,0.5711,0.4484,0.437,0.5225,356,
+AMINA_source_CNN,OVERALL_MACRO,0.5717,0.41,0.4421,0.5033,306,
+AMINA_source_ElRai,OVERALL_MACRO,0.5556,0.5314,0.5115,0.7234,141,
+AMINA_source_ElSharq,OVERALL_MACRO,0.4265,0.4533,0.3764,0.6985,136,
+AMINA_source_Elspahe,OVERALL_MACRO,0.5288,0.5036,0.5138,0.8353,334,
+AMINA_source_Hespress,OVERALL_MACRO,0.5282,0.4443,0.4568,0.8048,210,
+AMINA_source_RT,OVERALL_MACRO,0.5854,0.4027,0.4667,0.5265,264,
+AMINA_source_Youm7,OVERALL_MACRO,0.6945,0.6454,0.6447,0.7215,316,
+MUNIChus_pilot_AI_unverified,OVERALL_MACRO,0.3095,0.4286,0.3524,0.5,12,"reference labels are Claude AI-generated, NOT verified ground truth"

@@ -1,0 +1,16 @@
+{
+  "dev_pairs": 70,
+  "test_pairs": 70,
+  "dev_unique_articles": 53,
+  "test_unique_articles": 58,
+  "dev_unique_images": 58,
+  "test_unique_images": 57,
+  "cross_split_article_overlap": 0,
+  "cross_split_image_path_overlap": 0,
+  "cross_split_image_sha256_overlap": 0,
+  "cross_split_content_hash_overlap": 0,
+  "intra_dev_reused_articles": 12,
+  "intra_test_reused_articles": 11,
+  "intra_dev_reused_images": 9,
+  "intra_test_reused_images": 9
+}

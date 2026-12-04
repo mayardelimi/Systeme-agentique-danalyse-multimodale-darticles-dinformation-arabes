@@ -1,0 +1,35 @@
+# Coherence rules. ALL thresholds live here (nothing hard-coded in the code).
+#
+# PROVISIONAL: the values below are NOT calibrated on a labelled corpus. They are
+# starting points based on the usual range of CLIP cosine scores (matching pairs
+# tend to score higher than unrelated ones). Calibrate them with
+#   python eval/calibrate_thresholds.py   (needs data/image_pairs.csv, split=dev)
+# then copy the result here and set provisional: false.
+provisional: true
+thresholds:
+  high: 0.27      # compatible categories AND similarity >= high  -> coherence_elevee
+  low: 0.18       # similarity < low (or incompatible categories) -> coherence_faible
+min_text_confidence: 0.5    # below -> indeterminee (text category unreliable)
+min_image_confidence: 0.4   # below -> indeterminee (image category unreliable)
+
+# Text categories = SANAD labels used by classify_text.
+# Visual categories = same ids + "generic" (portrait, logo, archive...).
+# compatible: same topic. partial: plausible overlap. anything else: incompatible.
+compatibility:
+  sports:   {compatible: [sports],   partial: []}
+  finance:  {compatible: [finance],  partial: [politics, tech]}
+  politics: {compatible: [politics], partial: [finance]}
+  tech:     {compatible: [tech],     partial: [finance, medical]}
+  medical:  {compatible: [medical],  partial: [tech]}
+  culture:  {compatible: [culture],  partial: [religion]}
+  religion: {compatible: [religion], partial: [culture]}
+
+labels_fr:
+  sports: sport
+  finance: économie / finance
+  politics: politique
+  tech: technologie
+  medical: médecine
+  culture: culture
+  religion: religion
+  generic: image générique (portrait, logo, archive)
