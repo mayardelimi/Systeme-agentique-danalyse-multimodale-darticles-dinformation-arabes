@@ -1,151 +1,101 @@
-# Systeme-agentique-d-analyse-multimodale-d-articles-d-information-arabes
+# Système agentique d'analyse multimodale d'articles d'information arabes
 
-An end-to-end **Model Context Protocol (MCP)** server and LLM agent system engineered for retrieving, preprocessing, classifying, and analyzing Arabic news articles. 
+MCP server (deterministic tools + local models) and a multi-agent LLM client that analyse an Arabic news article
+(text + image + metadata): text classification, keywords / entities / summary, image category + caption,
+multilingual CLIP text-image similarity, coherence decision with alerts, and a final **French JSON**.
+Design details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Image data: [`docs/IMAGE_DATASET.md`](docs/IMAGE_DATASET.md).
 
-The architecture separates deterministic NLP/ML execution (inside the MCP server) from high-level reasoning and tool orchestration (handled by an LLM client via `litellm`).
+## Verification status (read this first)
+| Item | Status |
+|---|---|
+| Coherence logic, image loading/errors, cosine, fusion, guards, tracing, agent workflow (multi / single / deterministic), calibration algorithm | **Executed** (67 unittest tests, 8 skipped, 0 failed) with **test doubles** for CLIP/BLIP/classifier/LLM |
+| Real MCP stdio, real CLIP / BLIP, trained classifier, CAMeL NER, Gemini, Pydantic validation, `eval/*.py` scripts | **Not executed** by the author of this patch (not installable offline). Code is written; run the commands below |
+| Real multimodal evaluation, calibrated thresholds | **Not done**: no real image dataset yet. Thresholds are PROVISIONAL |
 
----
-
-##  Repository Architecture
-
-```text
-├── agent/                  # LLM Client & Orchestration Layer
-│   ├── agent.py            # Main agent logic
-│   ├── client.py           # Stdio MCP client & LiteLLM tool-calling loop
-│   ├── config.yaml         # Model selection & step limits
-│   ├── llm.py              # LLM wrapper utilities
-│   ├── schema.py           # Structured output/tool schemas
-│   └── tracing.py          # Execution trace utilities
-├── builders/               # Data & Feature Engineering Scripts
-│   ├── build_corpus.py     # Builds data/corpus.json with train/val/test splits
-│   └── build_keyword_idf.py# Computes corpus-wide IDF weights for keyword scoring
-├── data/                   # Dataset Storage
-│   └── corpus.json         # Indexed Arabic news articles & metadata
-├── docs/                   # Architectural Documentation
-│   └── master plan.md      # System design & roadmap
-├── eval/                   # Evaluation & Telemetry
-│   ├── classification mo.../ # Confusion matrix, reliability & training plots
-├── notebooks/              # Model Training & Experimentation
-│   └── train_tfidf_svc.ipynb # Baseline TF-IDF + Calibrated LinearSVC training
-├── server/                 # Deterministic MCP Server
-│   ├── models/             # Serialized Scikit-Learn/Joblib Artifacts
-│   │   ├── keyword_idf.joblib # Precomputed IDF dictionary for TF-IDF keywords
-│   │   └── tfidf_svc.joblib   # Calibrated LinearSVC text classifier
-│   ├── tools/              # Modular MCP Tool Implementations
-│   │   ├── tools_analysis.py  # Keywords, NER (CAMeL Tools), TextRank summary
-│   │   ├── tools_image.py     # Multimodal/image tool hooks
-│   │   └── tools_text.py      # Arabic normalization & topic classification
-│   ├── server.py           # FastMCP server entry point (stdio transport)
-│   └── stubs.py            # Fallback/mock tool stubs
-├── .env                    # Environment variables & API keys
-└── requirements.txt        # Python dependencies
-```
-
----
-
-##  1. Setup & Installation
-
-### 1.1 Virtual Environment & Dependencies
-
-1. **Create a virtual environment:**
-   ```bash
-   python -m venv .venv
-   ```
-
-2. **Activate the virtual environment:**
-   * **Linux / macOS:**
-     ```bash
-     source .venv/bin/activate
-     ```
-   * **Windows (PowerShell):**
-     ```powershell
-     .\.venv\Scripts\Activate.ps1
-     ```
-   * **Windows (Command Prompt):**
-     ```cmd
-     .venv\Scripts\activate.bat
-     ```
-
-3. **Install required Python packages:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### 1.2 LLM Access Configuration
-
-The agent uses `litellm` and reads its model configuration from `agent/config.yaml` (default: `gemini/gemini-2.5-flash`, max 8 steps).
-
-1. **Configure `.env` in the project root:**
-   ```env
-   API_KEY=your_api_key_here    # model: "gemini/gemini-2.5-flash"
-   GEMINI_API_KEY=your_api_key_here
-   ```
-   *(Tip: `litellm` automatically looks for `GEMINI_API_KEY` when using `gemini/...` models, so setting both `API_KEY` and `GEMINI_API_KEY` ensures compatibility across scripts.)*
-
-2. **Export the key in your terminal session:**
-   * **Linux / macOS:**
-     ```bash
-     export API_KEY="your_api_key_here"
-     export GEMINI_API_KEY="your_api_key_here"
-     ```
-   * **Windows (PowerShell):**
-     ```powershell
-     $env:API_KEY="your_api_key_here"
-     $env:GEMINI_API_KEY="your_api_key_here"
-     ```
-
----
-
-##  2. Verification & Running the System
-
-### 2.1 Step 1: Test the MCP Server Standalone
-Before connecting an LLM, verify that the MCP server and local ML models load properly using the official MCP Inspector:
-
+## 1. Install
 ```bash
-npx @modelcontextprotocol/inspector python server/server.py
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env                                      # local Ollama needs no API key; set OLLAMA_API_BASE if non-default
+python scripts/download_models.py                         # downloads CLIP + multilingual text tower + BLIP (~1.5 GB) and checks Arabic alignment
 ```
-
-Once the Inspector UI opens in your browser, connect to the server and test the tools in sequence:
-1. **`ping`** — Verifies server health (`{"ok": true, "message": "pong"}`).
-2. **`get_article`** — Pass a valid `article_id` (e.g., `"sanad_000006"`) to retrieve raw text and metadata from `data/corpus.json`.
-3. **`preprocess_text`** — Pass raw Arabic text to verify diacritic removal and character normalization.
-4. **`classify_text`** — Pass article body text to verify topic prediction and calibrated confidence scores.
-5. **`analyze_text`** — Pass article body text to extract TF-IDF keywords, CAMeL Tools named entities, and a TextRank extractive summary.
-
-### 2.2 Step 2: Run the LLM Agent
-Ensure your working directory is the **project root** and pass your prompt to `agent/client.py`:
-
+### Local LLM (Ollama + Gemma)
+```powershell
+winget install -e --id Ollama.Ollama   # or download from https://ollama.com
+ollama serve                           # starts local API on http://localhost:11434
+ollama pull gemma2:2b                  # Q4_K_M (~1.6 GB), fits 8 GB RAM alongside CLIP/BLIP
+```
+`agent/config.yaml` defaults to `model: "ollama_chat/gemma2:2b"` (`api_base: "http://localhost:11434"`). Models that do not support native tool-calling in Ollama automatically use structured JSON prompt-based tool selection in `agent/llm.py`.
+Both `mcp>=2.0` (`MCPServer`) and `mcp<2.0` (`FastMCP`) are supported by `server/server.py`.
+Server models for the Arabic text pipeline (`server/models/tfidf_svc.joblib`, `server/models/keyword_idf.joblib`) and `data/corpus.json`
+can be built from SANAD (`saned.zip` or extracted folder):
 ```bash
-python agent/client.py "Fetch article sanad_000006, classify its category, and summarize its key entities."
+python builders/build_corpus.py --sanad path/to/saned.zip   # writes data/corpus.json + data/splits/*.csv
+python builders/build_keyword_idf.py                        # writes server/models/keyword_idf.joblib (train split only)
+python builders/train_classifier.py                         # writes server/models/tfidf_svc.joblib (train split only)
+```
+Dataset and model paths are configurable via `.env` / environment variables (`DATA_DIR`, `CORPUS_PATH`, `MUNICHUS_DIR`, `CLASSIFIER_PATH`, `KEYWORD_IDF_PATH`).
+CAMeL NER data: `camel_data -i ner-arabert` (optional; without it `entities` is `null` + a warning).
+
+## 2. Run
+```bash
+npx @modelcontextprotocol/inspector python server/server.py      # check the server alone (10 tools)
+python agent/client.py --article sanad_000006                    # multi-agent (default mode in agent/config.yaml)
+python agent/client.py --article sanad_000006 --mode single      # single-agent baseline
+python agent/client.py --article AR00611 --mode deterministic    # MUNIChus article (with MUNICHUS_DIR set)
+python agent/client.py --article sanad_000006 --image path/to/photo.jpg    # override the image
+python agent/client.py --text-file art.txt --title "العنوان" --image photo.jpg --out result.json
+python agent/client.py "free-form question"                      # legacy single loop
+uvicorn web.app:app --host 127.0.0.1 --port 8000                 # web dashboard (http://127.0.0.1:8000)
+```
+Change LLM = change `model:` in `agent/config.yaml` (server untouched). Traces (tool, latency, tokens, no secrets): `eval/trace.jsonl`.
+Without API key the run falls back to deterministic mode and reports it in `alertes`.
+
+### Output (French keys)
+`article, pretraitement, categorie_texte{categorie, confiance, top3, faible_confiance}, analyse_texte{mots_cles, entites, resume},
+analyse_image{description, description_langue, categorie_visuelle, confiance, top3, generique}, coherence{similarite_clip,
+compatibilite_categories, statut, explication, regle, seuils}, synthese, alertes[], meta{mode, trace, schema_valide, ...}`.
+`statut` ∈ `coherence_elevee | coherence_faible | indeterminee`. Missing data = `null` / `[]` + an alert, never invented.
+When the image contradicts the text, `alertes` contains the inconsistency and the synthesis is text-only.
+
+## 3. Tests
+```bash
+python -m unittest discover -s tests -t . -v        # or: pytest tests
+RUN_MODEL_TESTS=1 python -m unittest tests.test_models_real -v    # opt-in, real CLIP/BLIP (downloads models)
+```
+`tests/test_mcp_integration.py` starts the real server (needs `mcp`). Doubles used by the other tests are in `tests/support.py`.
+
+## 4. Evaluation (needs real data; separate from unit tests)
+```bash
+python eval/eval_classification.py                 # macro-F1 on the SANAD test split
+python eval/calibrate_thresholds.py                # PR curves on dev pairs -> thresholds (see docs/IMAGE_DATASET.md)
+python eval/eval_coherence.py                      # alert precision/recall on test pairs
+python eval/eval_agent.py --pairs-split test --modes multi single   # JSON-valid rate, tool-call rate, latency, tokens
 ```
 
-Tool call arguments and execution latencies (in milliseconds) are automatically appended to `eval/trace.jsonl`.
+## 5. MCP tools (server independent of the LLM)
+| Tool | Purpose |
+|---|---|
+| `ping`, `get_article` | health; article by id (image path resolved under `data/images/`) |
+| `preprocess_text`, `classify_text`, `analyze_text` | unchanged: Arabic normalisation, TF-IDF+LinearSVC (7 SANAD classes), keywords / NER / TextRank |
+| `analyze_image`, `classify_image` | zero-shot CLIP category + confidence, optional BLIP caption (English) |
+| `calculate_similarity` | cosine similarity title/summary ↔ image (multilingual CLIP space) |
+| `check_coherence` | decision rule with compatibility table and configurable thresholds |
+| `fuse_results` | assembles the final JSON from tool outputs (+ deterministic draft synthesis) |
+Error contract: `{error, message, retryable}`. Image errors: `image_not_found, unsupported_image_format, image_decode_failed,
+image_too_large, url_not_allowed, model_unavailable`. Remote URLs are refused unless `ALLOW_IMAGE_URLS=1`.
 
----
+Rebuild text artefacts: `python builders/build_corpus.py` (writes `data/corpus.json`), `python builders/build_keyword_idf.py`
+(writes `server/models/keyword_idf.joblib`), then train with `notebooks/train_tfidf_svc.ipynb`.
 
-##  3. MCP Server Tool Reference
+## 6. Add images later
+Follow [`docs/IMAGE_DATASET.md`](docs/IMAGE_DATASET.md): put licensed files in `data/images/<category>/`, list pairs in
+`data/image_pairs.csv` (`coherent / incoherent / generic`, `dev / test`), then run section 4.
 
-All tools in `server/` are strictly deterministic and run locally without external LLM calls:
-
-| Tool Name | Source Module | Description & Behavior |
-| :--- | :--- | :--- |
-| `ping` | `server/server.py` | Health check returning `{"ok": true, "message": "pong"}`. |
-| `get_article` | `server/server.py` | Looks up an article by `article_id` in `data/corpus.json`, returning `id`, `title`, `text`, `image_path`, `source`, and `date`. |
-| `preprocess_text` | `server/tools/tools_text.py` | Normalizes Arabic text using `camel_tools` (or regex fallback): strips diacritics (`tashkeel`) and `tatweel`, normalizes Alef variants (`إ أ آ ٱ` $\rightarrow$ `ا`), Alef Maksura (`ى` $\rightarrow$ `ي`), and Teh Marbuta (`ة` $\rightarrow$ `ه`). |
-| `classify_text` | `server/tools/tools_text.py` | Validates Arabic character ratio ($\ge 50\%$) and word count ($\ge 5$), normalizes text, and predicts one of 7 categories (`culture`, `finance`, `medical`, `politics`, `religion`, `sports`, `tech`) with `top3` probabilities and a `low_confidence` flag ($< 0.5$). |
-| `analyze_text` | `server/tools/tools_analysis.py` | Validates Arabic text ($\ge 20$ words) and returns:<br>• **Keywords**: Sublinear TF $\times$ precomputed IDF scores (`keyword_idf.joblib`).<br>• **Entities**: Chunked BIO Named Entity Recognition via `camel_tools.ner`.<br>• **Summary**: Position-biased TextRank extractive summary (PageRank over sentence TF-IDF cosine similarity). |
-
----
-
-##  4. Data & Machine Learning Pipeline
-
-If you need to rebuild the dataset or retrain the local models from scratch:
-
-1. **Build Corpus & IDF Weights (`builders/`):**
-   * Run `python builders/build_corpus.py` to generate `data/corpus.json` containing normalized text and stratified `train` (39,676), `val` (4,404), and `test` (1,000) splits.
-   * Run `python builders/build_keyword_idf.py` to compute corpus-wide inverse document frequencies and save them to `server/models/keyword_idf.joblib`.
-
-2. **Train & Evaluate Classifier (`notebooks/train_tfidf_svc.ipynb`):**
-   * **Features:** `FeatureUnion` combining word $n$-grams $(1, 2)$ (`max_features=300,000`) and word-boundary character $n$-grams $(2, 5)$ (`char_wb`, `max_features=400,000`) to capture Arabic morphological prefixes/suffixes.
-   * **Classifier:** `LinearSVC(C=0.5)` wrapped in `CalibratedClassifierCV(method="sigmoid", cv=5)` so the agent receives well-calibrated probability estimates (`ECE = 0.0102`, `macro-F1 = 0.9836` on validation).
-   * **Artifact:** Exports `{"model": model, "labels": LABELS}` to `server/models/tfidf_svc.joblib`.
+## 7. Known limitations
+* Thresholds `0.27 / 0.18` are provisional starting points, not validated.
+* The Arabic quality of `clip-ViT-B-32-multilingual-v1` is not verified here (`scripts/download_models.py` runs a sanity check only); dialects untested.
+* Captions are English; the French synthesis relies on the LLM wording (guarded, never trusted for facts).
+* CLIP measures semantic alignment, not truth; generic images (portrait/logo/archive) stay `indeterminee`.
+* `sentence-transformers` with `transformers==5.x` compatibility is unverified. First image call loads models (tens of seconds on CPU).
+* `server/stubs.py` is empty and unused. Gemini tool-calling through LiteLLM with the cleaned schemas was not run live.

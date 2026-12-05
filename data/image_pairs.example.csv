@@ -1,0 +1,4 @@
+pair_id,article_id,image_path,expected_match,split,category,license,source_url,notes
+EXAMPLE_001,sanad_000010,sports/match_001.jpg,coherent,dev,sports,CC BY-SA 4.0,https://commons.wikimedia.org/wiki/File:EXAMPLE,sports article + football photo
+EXAMPLE_002,sanad_000010,economy/stock_001.jpg,incoherent,dev,finance,Unsplash License,https://unsplash.com/photos/EXAMPLE,same sports article + stock-market photo (deliberate mismatch)
+EXAMPLE_003,sanad_000300,generic/portrait_001.jpg,generic,test,generic,CC0,https://commons.wikimedia.org/wiki/File:EXAMPLE,politics article + portrait of one person

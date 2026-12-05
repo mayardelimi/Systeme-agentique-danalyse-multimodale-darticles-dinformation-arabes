@@ -1,4 +1,17 @@
 .env
-/data
+.venv/
+backups/
 /.vscode
 server/models/*.joblib
+# data: keep docs/templates, ignore corpus and (possibly licensed) images
+/data/corpus.json
+/data/splits/
+/data/images/*/*
+!/data/images/*/.gitkeep
+eval/trace.jsonl
+eval/results/*.json
+__pycache__/
+*.pyc
+
+# web UI history (SQLite + thumbnails)
+/data/web_history/

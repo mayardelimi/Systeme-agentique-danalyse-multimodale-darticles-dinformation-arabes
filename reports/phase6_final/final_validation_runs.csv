@@ -1,0 +1,9 @@
+﻿scenario,http_status,schema_valid,text_category,visual_category,clip_similarity,coherence_status,alerts_count,latency_ms,detail_or_error
+1_coherent_matched,200,True,finance,finance,0.2922,coherence_elevee,4,70770.9,
+2_contradictory_mismatch,200,True,politics,sports,0.2173,coherence_faible,12,157815.3,
+3_generic_image,200,True,tech,generic,0.2058,indeterminee,12,155390.1,
+4_missing_image,200,True,finance,,,indeterminee,10,128908.9,
+5_invalid_image,400,False,,,,,0,42.1,"Format d'image non supporté (.txt). Formats acceptés: ['.bmp', '.gif', '.jpeg', '.jpg', '.png', '.webp']"
+6_empty_article,400,False,,,,,0,9.7,Le contenu de l'article doit contenir au moins 5 mots.
+7_amina_bbc_politics,200,True,politics,,,indeterminee,10,131121.1,
+8_amina_youm7_sport,200,True,sports,,,indeterminee,9,133470.6,

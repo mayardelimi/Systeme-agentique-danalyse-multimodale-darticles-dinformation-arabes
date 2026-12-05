@@ -1,0 +1,17 @@
+﻿split,config,low,high,contra_f1_mean,contra_f1_ci95_low,contra_f1_ci95_high,coh_f1_mean,coh_f1_ci95_low,coh_f1_ci95_high,indet_mean
+dev,provisional_0.18_0.27,0.18,0.27,0.5855,0.4478,0.7164,0.0559,0.0,0.1579,0.5126
+dev,band_0.20_0.24,0.2,0.24,0.588,0.4544,0.7165,0.2874,0.1081,0.4452,0.4413
+dev,band_0.20_0.25,0.2,0.25,0.582,0.4444,0.7042,0.2003,0.0556,0.3721,0.4782
+dev,zero_band_0.22_0.22,0.22,0.22,0.6171,0.4928,0.7368,0.3256,0.15,0.5002,0.3708
+test,provisional_0.18_0.27,0.18,0.27,0.6552,0.5217,0.7714,0.0,0.0,0.0,0.5412
+test,band_0.20_0.24,0.2,0.24,0.6781,0.5423,0.7941,0.3254,0.1537,0.5106,0.4114
+test,band_0.20_0.25,0.2,0.25,0.6754,0.5455,0.7826,0.3177,0.1453,0.5003,0.4166
+test,zero_band_0.22_0.22,0.22,0.22,0.6572,0.5428,0.7714,0.3775,0.1951,0.549,0.2855
+test_subset_politics_finance_culture,provisional_0.18_0.27,0.18,0.27,0.5714,,,0.0,,,0.5667
+test_subset_politics_finance_culture,band_0.20_0.24,0.2,0.24,0.6207,,,0.4211,,,0.4
+test_subset_politics_finance_culture,band_0.20_0.25,0.2,0.25,0.6207,,,0.4211,,,0.4
+test_subset_politics_finance_culture,zero_band_0.22_0.22,0.22,0.22,0.6667,,,0.4,,,0.3333
+test_subset_sports_med_tech_rel,provisional_0.18_0.27,0.18,0.27,0.7179,,,0.0,,,0.525
+test_subset_sports_med_tech_rel,band_0.20_0.24,0.2,0.24,0.7179,,,0.25,,,0.425
+test_subset_sports_med_tech_rel,band_0.20_0.25,0.2,0.25,0.7179,,,0.25,,,0.425
+test_subset_sports_med_tech_rel,zero_band_0.22_0.22,0.22,0.22,0.6512,,,0.3704,,,0.25

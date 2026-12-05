@@ -1,0 +1,106 @@
+﻿dataset,source,category_original,article_count,category_common,mapping_confidence,explanation
+MUNIChus (300-pilot AI labels),MUNIChus,culture,20,culture,high,AI pilot label (Claude); matches culture.
+MUNIChus (300-pilot AI labels),MUNIChus,finance,39,finance,high,AI pilot label (Claude); matches finance.
+MUNIChus (300-pilot AI labels),MUNIChus,medicine,42,medicine,high,Direct match to medicine.
+MUNIChus (300-pilot AI labels),MUNIChus,politics,101,politics,high,AI pilot label (Claude); matches politics.
+MUNIChus (300-pilot AI labels),MUNIChus,religion,1,religion,high,AI pilot label (Claude); matches religion.
+MUNIChus (300-pilot AI labels),MUNIChus,sport,73,sport,high,Direct match to sport.
+MUNIChus (300-pilot AI labels),MUNIChus,technology,24,technology,high,Direct match to technology.
+AMINA,BBC,Science and Technology,1685,technology,high,Science & technology maps to technology.
+AMINA,BBC,Politics,944,politics,high,Direct semantic match to politics.
+AMINA,BBC,Sports,928,sport,high,Direct semantic match to sport.
+AMINA,BBC,Middle East,925,ambiguous,low,"Geographic/regional desk (covers politics, security, economy, society)."
+AMINA,BBC,Health and Medicine,915,medicine,high,Direct semantic match to medicine/health.
+AMINA,BBC,Economics,907,finance,high,Economics news maps directly to finance/economy.
+AMINA,BBC,Art,877,culture,high,Arts section maps to culture.
+AMINA,BBC,Accident,140,unmapped,none,Crime/accidents desk; no corresponding class in the 7 SANAD categories.
+AMINA,CNN,Health and Medicine,2651,medicine,high,Direct semantic match to medicine/health.
+AMINA,CNN,Art,1141,culture,high,Arts section maps to culture.
+AMINA,CNN,Economics,1129,finance,high,Economics news maps directly to finance/economy.
+AMINA,CNN,Sports,922,sport,high,Direct semantic match to sport.
+AMINA,CNN,Middle East,858,ambiguous,low,"Geographic/regional desk (covers politics, security, economy, society)."
+AMINA,CNN,Travel,652,unmapped,none,Travel & tourism; outside the 7 categories.
+AMINA,CNN,World,645,ambiguous,low,"Geographic/international desk (covers politics, disasters, economy, etc.)."
+AMINA,CNN,Science and Technology,478,technology,high,Science & technology maps to technology.
+AMINA,CNN,Mix,431,unmapped,none,Miscellaneous/variety bucket.
+AMINA,RT,Economics,2889,finance,high,Economics news maps directly to finance/economy.
+AMINA,RT,Health and Medicine,1965,medicine,high,Direct semantic match to medicine/health.
+AMINA,RT,Science and Technology,1000,technology,high,Science & technology maps to technology.
+AMINA,RT,Art,1000,culture,high,Arts section maps to culture.
+AMINA,RT,Space,1000,ambiguous,low,Space/astronomy; overlaps science/technology but distinct niche.
+AMINA,RT,Cars,1000,unmapped,none,Automotive news; outside the 7 categories.
+AMINA,RT,Sports,998,sport,high,Direct semantic match to sport.
+AMINA,RT,Mix,998,unmapped,none,Miscellaneous/variety bucket.
+AMINA,RT,Middle East,993,ambiguous,low,"Geographic/regional desk (covers politics, security, economy, society)."
+AMINA,RT,Russia,990,ambiguous,low,"Country-specific desk spanning politics, military, economy, society."
+AMINA,Youm7,Health and Medicine,56824,medicine,high,Direct semantic match to medicine/health.
+AMINA,Youm7,Accident,50646,unmapped,none,Crime/accidents desk; no corresponding class in the 7 SANAD categories.
+AMINA,Youm7,Economics,48355,finance,high,Economics news maps directly to finance/economy.
+AMINA,Youm7,Cluture,47516,culture,high,Typo of 'Culture' in Youm7; maps to culture.
+AMINA,Youm7,Mix,47162,unmapped,none,Miscellaneous/variety bucket.
+AMINA,Youm7,Sports,32269,sport,high,Direct semantic match to sport.
+AMINA,Youm7,Art,30452,culture,high,Arts section maps to culture.
+AMINA,Youm7,Politics,29730,politics,high,Direct semantic match to politics.
+AMINA,Youm7,Science and Technology,22397,technology,high,Science & technology maps to technology.
+AMINA,Hespress,Community,23969,ambiguous,low,Society/community desk; overlaps politics/culture/crime.
+AMINA,Hespress,Politics,23960,politics,high,Direct semantic match to politics.
+AMINA,Hespress,Accident,23936,unmapped,none,Crime/accidents desk; no corresponding class in the 7 SANAD categories.
+AMINA,Hespress,Sport,23867,sport,high,Direct semantic match to sport.
+AMINA,Hespress,Outside_Region,20345,ambiguous,low,International/diaspora news spanning multiple topics.
+AMINA,Hespress,Economics,17673,finance,high,Economics news maps directly to finance/economy.
+AMINA,Hespress,Art and Cluture,13119,culture,high,Arts & culture (with typo in Hespress); maps to culture.
+AMINA,Hespress,Science and Environment,6160,ambiguous,low,Science & environment; overlaps technology/weather/policy.
+AMINA,Hespress,Social Media,1042,ambiguous,low,Trending social media stories across all topics.
+AMINA,Elspahe,Politics,13009,politics,high,Direct semantic match to politics.
+AMINA,Elspahe,Sports,8028,sport,high,Direct semantic match to sport.
+AMINA,Elspahe,Society,5021,ambiguous,low,Society desk; multi-topic.
+AMINA,Elspahe,Art,1451,culture,high,Arts section maps to culture.
+AMINA,Elspahe,Economics,1278,finance,high,Economics news maps directly to finance/economy.
+AMINA,Elspahe,Science and Technology,1056,technology,high,Science & technology maps to technology.
+AMINA,Elspahe,Mix,182,unmapped,none,Miscellaneous/variety bucket.
+AMINA,Elspahe,Weather,127,unmapped,none,Weather forecasts/alerts; outside the 7 categories.
+AMINA,ElRai,محليات,382104,ambiguous,low,Local news covering multiple topics.
+AMINA,ElRai,عربي ودولي,138155,ambiguous,low,Arab & international desk; mostly politics/diplomacy but multi-topic.
+AMINA,ElRai,إقتصاد,130535,finance,high,Arabic 'إقتصاد' directly means economy/finance.
+AMINA,ElRai,رياضة,125311,sport,high,Arabic 'رياضة' directly means sport.
+AMINA,ElRai,الرأي الثقافي,47481,culture,high,Cultural opinion section maps to culture.
+AMINA,ElRai,ملاحق,34472,unmapped,none,"Newspaper supplements; format-based, not topic-based."
+AMINA,ElRai,كتاب,32152,unmapped,none,Opinion columnists across all topics.
+AMINA,ElRai,ثقافة وفنون,14407,culture,high,Arabic 'ثقافة وفنون' directly means culture & arts.
+AMINA,ElRai,منوعات,12360,unmapped,none,Variety/miscellaneous bucket.
+AMINA,ElRai,صحة وجمال,9917,medicine,medium,"Health & beauty; primarily health/wellness, mixed with lifestyle."
+AMINA,ElRai,شباب وجامعات,9535,unmapped,none,Youth & universities; outside the 7 categories.
+AMINA,ElRai,علوم وتكنولوجيا,6421,technology,high,Arabic 'علوم وتكنولوجيا' directly means science & technology.
+AMINA,ElRai,مجتمع,5155,ambiguous,low,Society desk; multi-topic.
+AMINA,ElRai,عين الرأي,2081,unmapped,none,Opinion/editorial section.
+AMINA,ElRai,كاريكاتور,1973,unmapped,none,Editorial cartoons (format-based).
+AMINA,ElRai,دراسات وتحقيقات,1645,ambiguous,low,Studies & investigations across multiple topics.
+AMINA,ElRai,طفل وأسرة,1273,unmapped,none,Child & family lifestyle; outside the 7 categories.
+AMINA,ElRai,أخبار مصورة,969,unmapped,none,"Photo news (format-based, not topic-based)."
+AMINA,ElRai,مناسبات,149,unmapped,none,Social events/occasions.
+AMINA,ElRai,فيديو,84,unmapped,none,Video section (format-based).
+AMINA,ElRai,category,71,unmapped,none,Corrupt/repeated CSV header row in ElRai.
+AMINA,ElRai,وفيات,67,unmapped,none,Obituaries.
+AMINA,ElRai,إنفوجرافيك,40,unmapped,none,Infographics (format-based).
+AMINA,ElRai,حوادث,35,unmapped,none,Accidents/crime; no corresponding class in the 7 categories.
+AMINA,ElRai,خبر عاجل,25,ambiguous,low,Breaking news across all topics.
+AMINA,ElRai,صحافة عربية وعبرية,17,ambiguous,low,Press digest across multiple topics.
+AMINA,ElRai,أبواب,14,unmapped,none,General sections index.
+AMINA,ElRai,نادي الأعمال,11,finance,medium,Business club section focuses on finance/business.
+AMINA,ElRai,صور,3,unmapped,none,Photos section (format-based).
+AMINA,ElRai,الرأي الطبي,2,medicine,high,Medical opinion section maps to medicine.
+AMINA,ElRai,واحة الإيمان,1,religion,high,Religious/faith section ('Oasis of Faith') maps to religion.
+AMINA,ElRai,سياسة,1,politics,high,Arabic 'سياسة' directly means politics.
+AMINA,ElSharq,local,122774,ambiguous,low,"Local news covering municipalities, crime, politics, and society."
+AMINA,ElSharq,arabic-internaional,106749,ambiguous,low,Arab & international desk (typo in ElSharq); multi-topic.
+AMINA,ElSharq,economy,68621,finance,high,Economy news maps directly to finance/economy.
+AMINA,ElSharq,sport,48994,sport,high,Direct semantic match to sport.
+AMINA,ElSharq,reports-interviews,14943,ambiguous,low,Reports & interviews across multiple topics.
+AMINA,ElSharq,culture-arts,10180,culture,high,Culture & arts maps to culture.
+AMINA,ElSharq,mix,8773,unmapped,none,Miscellaneous/variety bucket.
+AMINA,ElSharq,accidents-crimes,3845,unmapped,none,Accidents & crimes; no corresponding class in the 7 categories.
+AMINA,ElSharq,travel-tourism,2831,unmapped,none,Travel & tourism; outside the 7 categories.
+AMINA,ElSharq,technology,2568,technology,high,Direct semantic match to technology.
+AMINA,ElSharq,cars,1378,unmapped,none,Automotive news; outside the 7 categories.
+AMINA,ElSharq,woman-beauty-fashion,271,unmapped,none,Lifestyle/fashion; outside the 7 categories.
+AMINA,ElSharq,global journalism,212,ambiguous,low,Global press translations across multiple topics.
