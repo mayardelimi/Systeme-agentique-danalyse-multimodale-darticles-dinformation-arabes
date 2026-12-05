@@ -270,7 +270,9 @@
   }
   function historySub(h) {
     const t = new Date(h.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    return `${h.categorie || "—"} · cohérence ${COH_LABEL[h.coherence] || "indéterminée"} · ${t}`;
+    const both = h.has_image && h.title; // the title is derived from the text, so empty means no text
+    const coh = both ? ` · cohérence ${COH_LABEL[h.coherence] || "indéterminée"}` : "";
+    return `${h.categorie || "—"}${coh} · ${t}`;
   }
 
   async function loadHistory() {
@@ -399,6 +401,19 @@
     return Array.isArray(at.entites) ? at.entites.map((e) => (typeof e === "string" ? e : e.texte)).filter(Boolean) : [];
   }
 
+  /* Coherence is only meaningful when the analysis had both a text and an image. */
+  function hasBothInputs(d) {
+    return Boolean((d.pretraitement || d.categorie_texte) && d.article && d.article.image_path);
+  }
+
+  /* Alerts that only restate that one input was not provided. */
+  const SINGLE_INPUT_ALERTS = [
+    /cohérence texte-image non évaluée/,
+    /^Aucune image associée à l'article/,
+    /^Texte de l'article absent/,
+    /^(classification|analyse)_texte_indisponible: article text is missing/,
+  ];
+
   /* Map the agent's full result to the compact JSON the project specifies. */
   function toSimpleJson(d) {
     const ct = d.categorie_texte || null;
@@ -411,7 +426,7 @@
       entites: entityNames(at),
       description_image: ai ? ai.description || null : null,
       categorie_image: ai ? ai.categorie_visuelle || null : null,
-      coherence_texte_image: (COH[coh.statut] || COH.indeterminee).label,
+      coherence_texte_image: hasBothInputs(d) ? (COH[coh.statut] || COH.indeterminee).label : null,
       synthese: d.synthese || "",
     };
   }
@@ -495,6 +510,9 @@
     const stamp = q("r-stamp");
     stamp.textContent = `Cohérence ${c.label}`;
     stamp.classList.add(c.cls);
+    const both = hasBothInputs(d);
+    stamp.classList.toggle("hidden", !both);
+    q("coh").classList.toggle("hidden", !both);
     const latency = (tr.latence_outils_ms || 0) + (tr.latence_llm_ms || 0);
     q("r-byline").textContent =
       `mode ${meta.mode || "—"}` +
@@ -548,7 +566,7 @@
     q("r-coh-compat").textContent = coh.compatibilite_categories || "—";
 
     // alerts
-    const alerts = d.alertes || [];
+    const alerts = (d.alertes || []).filter((a) => both || !SINGLE_INPUT_ALERTS.some((re) => re.test(a)));
     alerts.forEach((a) => { const li = document.createElement("li"); li.textContent = a; q("r-alerts").appendChild(li); });
     q("r-alerts-wrap").classList.toggle("hidden", alerts.length === 0);
 
