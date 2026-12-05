@@ -8,6 +8,7 @@ Run:
 """
 import asyncio
 import os
+import re
 import sys
 import tempfile
 import uuid
@@ -26,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 from agent.agent import analyze_article  # noqa: E402
 from agent.client import McpConnectionError, Session, load_cfg, make_llm  # noqa: E402
 from agent.tracing import Tracer  # noqa: E402
+from web.history import HistoryStore  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
@@ -37,7 +39,10 @@ _state: dict = {
     "toolbox": None,
     "lock": None,
     "mcp_error": None,
+    "history": None,
 }
+
+_ID_RE = re.compile(r"^[0-9a-f]{12}$")
 
 
 @asynccontextmanager
@@ -46,6 +51,7 @@ async def lifespan(app: FastAPI):
     cfg = load_cfg()
     _state["cfg"] = cfg
     _state["lock"] = asyncio.Lock()
+    _state["history"] = HistoryStore(Path(os.environ.get("WEB_HISTORY_DIR") or ROOT / "data" / "web_history"))
     sess = Session(cfg, Tracer(ROOT / cfg.get("trace_path", "eval/trace.jsonl")))
     try:
         tb = await sess.__aenter__()
@@ -61,6 +67,9 @@ async def lifespan(app: FastAPI):
             await _state["session"].__aexit__(None, None, None)
             _state["session"] = None
             _state["toolbox"] = None
+        if _state["history"] is not None:
+            _state["history"].close()
+            _state["history"] = None
 
 
 app = FastAPI(
@@ -95,8 +104,8 @@ async def health():
 
 @app.post("/api/analyze")
 async def analyze(
-    title: str = Form(...),
-    content: str = Form(...),
+    title: str = Form(""),
+    content: str = Form(""),
     source: Optional[str] = Form(None),
     published_date: Optional[str] = Form(None),
     mode: Optional[str] = Form(None),
@@ -104,9 +113,10 @@ async def analyze(
 ):
     title_clean = title.strip()
     content_clean = content.strip()
-    if not title_clean:
-        raise HTTPException(status_code=400, detail="Le titre de l'article est obligatoire.")
-    if not content_clean or len(content_clean.split()) < 5:
+    has_image = image is not None and bool(image.filename)
+    if not content_clean and not has_image:
+        raise HTTPException(status_code=400, detail="Fournissez un texte, une image, ou les deux.")
+    if content_clean and len(content_clean.split()) < 5:
         raise HTTPException(status_code=400, detail="Le contenu de l'article doit contenir au moins 5 mots.")
 
     cfg = _state.get("cfg") or load_cfg()
@@ -119,8 +129,9 @@ async def analyze(
         raise HTTPException(status_code=503, detail=_state.get("mcp_error") or "Serveur MCP indisponible.")
 
     tmp_path: Optional[Path] = None
+    data: Optional[bytes] = None
     try:
-        if image is not None and image.filename:
+        if has_image:
             ext = Path(image.filename).suffix.lower()
             if ext not in ALLOWED_EXT:
                 raise HTTPException(
@@ -155,6 +166,15 @@ async def analyze(
 
         if "error" in result:
             return JSONResponse(status_code=500, content=result)
+        store: Optional[HistoryStore] = _state.get("history")
+        if store is not None:
+            try:
+                entry = await asyncio.to_thread(
+                    store.add, text=content_clean, mode=selected_mode, result=result, image_bytes=data
+                )
+                result = {**result, "history_id": entry["id"]}
+            except Exception:  # history is best-effort; never fail the analysis because of it
+                pass
         return JSONResponse(status_code=200, content=result)
     finally:
         if tmp_path is not None and tmp_path.exists():
@@ -162,3 +182,46 @@ async def analyze(
                 tmp_path.unlink()
             except OSError:
                 pass
+
+
+def _history_store() -> HistoryStore:
+    store = _state.get("history")
+    if store is None:
+        raise HTTPException(status_code=503, detail="Historique indisponible.")
+    return store
+
+
+def _check_id(entry_id: str) -> None:
+    if not _ID_RE.match(entry_id):
+        raise HTTPException(status_code=404, detail="Analyse introuvable.")
+
+
+@app.get("/api/history")
+async def history_list(limit: int = 200):
+    return {"items": _history_store().list(limit=max(1, min(limit, 1000)))}
+
+
+@app.get("/api/history/{entry_id}")
+async def history_get(entry_id: str):
+    _check_id(entry_id)
+    entry = _history_store().get(entry_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Analyse introuvable.")
+    return entry
+
+
+@app.get("/api/history/{entry_id}/image")
+async def history_image(entry_id: str):
+    _check_id(entry_id)
+    path = _history_store().image_path(entry_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Image introuvable.")
+    return FileResponse(path, media_type="image/jpeg")
+
+
+@app.delete("/api/history/{entry_id}")
+async def history_delete(entry_id: str):
+    _check_id(entry_id)
+    if not _history_store().delete(entry_id):
+        raise HTTPException(status_code=404, detail="Analyse introuvable.")
+    return {"deleted": entry_id}

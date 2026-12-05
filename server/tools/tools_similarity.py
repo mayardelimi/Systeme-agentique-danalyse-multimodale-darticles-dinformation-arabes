@@ -1,8 +1,7 @@
-"""MCP tool: calculate_similarity (multilingual CLIP, cosine similarity)."""
 from tools import vision
 from tools.common import ToolError, safe_tool
 
-MAX_CHARS = 512   # CLIP text towers see ~77-128 tokens; longer text is truncated
+MAX_CHARS = 512  
 
 
 def calculate_similarity_impl(text: str, image_path: str) -> dict:

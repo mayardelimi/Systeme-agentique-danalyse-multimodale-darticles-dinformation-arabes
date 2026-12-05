@@ -12,3 +12,6 @@ eval/trace.jsonl
 eval/results/*.json
 __pycache__/
 *.pyc
+
+# web UI history (SQLite + thumbnails)
+/data/web_history/

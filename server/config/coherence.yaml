@@ -7,7 +7,7 @@
 # then copy the result here and set provisional: false.
 provisional: true
 thresholds:
-  high: 0.27      # compatible categories AND similarity >= high  -> coherence_elevee
+  high: 0.25      # compatible categories AND similarity >= high  -> coherence_elevee
   low: 0.18       # similarity < low (or incompatible categories) -> coherence_faible
 min_text_confidence: 0.5    # below -> indeterminee (text category unreliable)
 min_image_confidence: 0.4   # below -> indeterminee (image category unreliable)
