@@ -33,7 +33,7 @@ def decide(text_category, visual_category, similarity=None, text_confidence=None
     prov = bool(cfg.get("provisional", True))
     min_t, min_i = float(cfg.get("min_text_confidence", 0.5)), float(cfg.get("min_image_confidence", 0.4))
     compat = compatibility(text_category, visual_category, cfg)
-    suffix = " (seuils PROVISOIRES, non calibrés)" if prov else ""
+    suffix = " (seuils PROVISOIRES : à confirmer sur des paires vérifiées)" if prov else ""
     sim_txt = "non calculée" if similarity is None else f"{similarity:.3f}"
     alertes = []
 

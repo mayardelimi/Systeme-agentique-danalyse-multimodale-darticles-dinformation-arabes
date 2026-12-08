@@ -57,6 +57,14 @@ class Run:
         self.article, self.cfg = article, cfg
         self.res = {}                 # tool name -> last result
         self.called_by_llm, self.completed_by_orchestrator, self.alertes = [], [], []
+        self.llm_synthese = None      # candidate synthesis written by the LLM (checked by guard_synthesis)
+        self.quarantine = False       # prompt injection in the article: no LLM call at all
+        self.review_reasons = []      # why a human must check this result (empty = no review needed)
+        self.rejected = []            # tool calls refused by the orchestrator (not allowed / bad arguments)
+
+    def flag_review(self, reason):
+        if reason not in self.review_reasons:
+            self.review_reasons.append(reason)
 
     # lazy getters used to bind tool arguments
     def text(self): return self.article.get("text")
@@ -148,6 +156,7 @@ async def tool_loop(toolbox, llm, run, agent, system, user, allowed, required=()
             name = c.function.name
             if name not in allowed:
                 res = {"error": "tool_not_allowed", "message": f"'{name}' is not available to this agent.", "retryable": False}
+                run.rejected.append({"agent": agent, "outil": name, "erreur": "tool_not_allowed"})
             else:
                 try:
                     a = json.loads(c.function.arguments or "{}")
@@ -156,6 +165,7 @@ async def tool_loop(toolbox, llm, run, agent, system, user, allowed, required=()
                     res = await exec_tool(toolbox, run, name, a, agent, by_llm=True)
                 except (ValueError, json.JSONDecodeError):
                     res = {"error": "invalid_tool_arguments", "message": "arguments were not a JSON object.", "retryable": False}
+                    run.rejected.append({"agent": agent, "outil": name, "erreur": "invalid_tool_arguments"})
             msgs.append({"role": "tool", "tool_call_id": c.id, "name": name, "content": json.dumps(res, ensure_ascii=False)[:6000]})
         if required and all(r in run.res and (_ok(run.res[r]) or not run.res[r].get("retryable")) for r in required):
             break          # everything needed is done: skip the final LLM round (saves quota)
@@ -169,6 +179,18 @@ async def ensure(toolbox, run, names, agent, alert=True):
             await exec_tool(toolbox, run, n, None, agent)
             if alert:
                 run.alertes.append(f"Outil « {n} » non appelé par l'agent : exécuté par l'orchestrateur.")
+
+
+IMAGE_UNUSABLE = {"image_not_found", "unsupported_image_format"}
+
+
+async def ensure_image(toolbox, run, allowed, alert):
+    """analyze_image first; calculate_similarity only if the image could be read (comparing a missing
+    image with the text would just fail again, so an agent that skips it is right)."""
+    await ensure(toolbox, run, [n for n in ("analyze_image",) if n in allowed], "orchestrateur", alert)
+    if (run.res.get("analyze_image") or {}).get("error") in IMAGE_UNUSABLE:
+        return
+    await ensure(toolbox, run, [n for n in ("calculate_similarity",) if n in allowed], "orchestrateur", alert)
 
 
 # --------------------------------------------------------------- the agents
@@ -195,8 +217,7 @@ async def image_agent(toolbox, llm, run, cfg, mode):
                         "Analyse the image of the current article" +
                         (" and measure its similarity with the text." if "calculate_similarity" in allowed else "."),
                         allowed, required=allowed, max_steps=cfg.get("max_steps", 8))
-    await ensure(toolbox, run, [n for n in ("analyze_image", "calculate_similarity") if n in allowed],
-                 "orchestrateur", mode == "multi")
+    await ensure_image(toolbox, run, allowed, mode == "multi")
 
 
 async def fusion_agent(toolbox, llm, run, cfg, mode):
@@ -213,8 +234,10 @@ async def fusion_agent(toolbox, llm, run, cfg, mode):
     if mode == "multi" and _ok(fused):
         desc = (fused.get("analyse_image") or {}).get("description")
         if desc and detect_injection(desc):
-            run.alertes.append("Contenu suspect : motif d'injection de prompt détecté dans la description d'image ; ignorée pour la synthèse.")
-        fused["_llm_synthese"] = await write_synthesis(llm, cfg, fused, "agent_fusion")
+            run.alertes.append("Contenu suspect : motif d'injection de prompt détecté dans la description d'image ; "
+                               "ignorée pour la synthèse. Revue humaine requise.")
+            run.flag_review("injection_prompt_image")
+        run.llm_synthese = await write_synthesis(llm, cfg, fused, "agent_fusion")
 
 
 async def write_synthesis(llm, cfg, fused, agent):
@@ -257,24 +280,98 @@ async def single_agent(toolbox, llm, run, cfg):
         run.res["_pretraitement"] = {"nb_mots": len(run.text().split()),
                                      "nb_caracteres_normalises": len(pre.get("normalized_text", ""))}
     if run.article.get("image_path"):
-        await ensure(toolbox, run, [n for n in ("analyze_image", "calculate_similarity") if n in allowed],
-                     "orchestrateur")
+        await ensure_image(toolbox, run, allowed, True)
     await ensure(toolbox, run, [n for n in ("classify_text", "analyze_text", "check_coherence", "fuse_results")
                                 if n != "check_coherence" or n in allowed], "orchestrateur")
     # fuse_results may have been called before the other tools: refresh it with the complete state
     if "fuse_results" in run.called_by_llm and "fuse_results" not in run.completed_by_orchestrator:
         await exec_tool(toolbox, run, "fuse_results", None, "orchestrateur")
-    if _ok(run.res.get("fuse_results")):
-        run.res["fuse_results"]["_llm_synthese"] = final
+    run.llm_synthese = final
 
 
 # -------------------------------------------------------------- orchestrator
+# Section of the final JSON -> MCP tool that produced it. Any other section is built by fuse_results itself.
+SECTION_TOOL = {"categorie_texte": "classify_text", "analyse_texte": "analyze_text",
+                "analyse_image": "analyze_image", "coherence": "check_coherence"}
+
+
 def validate_final(d):
     try:
         from agent.schema import validate_result
     except ImportError:
         return None, ["pydantic_not_installed"]
     return validate_result(d)
+
+
+def uncertainty_reasons(final, run):
+    """Low-confidence or out-of-scope results on which the agent must not conclude on its own."""
+    out = []
+    ct, ai = final.get("categorie_texte"), final.get("analyse_image")
+    if ct and ct.get("faible_confiance"):
+        out.append("confiance_texte_faible")
+    if ct is None and (run.text() or "").strip():
+        out.append("texte_non_classe")          # e.g. not Arabic: out of scope, no category
+    if ai and ai.get("faible_confiance"):
+        out.append("confiance_image_faible")
+    if (final.get("coherence") or {}).get("regle") == "confiance_faible" and not out:
+        out.append("confiance_faible")
+    return out
+
+
+def finalize(run, tracer, mode, use_llm_synthesis=True):
+    """Final JSON from the current fuse_results output (None if fusion failed)."""
+    fused = run.res.get("fuse_results")
+    if not _ok(fused):
+        return None
+    final = dict(fused)
+    statut = final["coherence"]["statut"]
+    img = final.get("analyse_image") or {}
+    txt, src = guard_synthesis(statut, run.llm_synthese if use_llm_synthesis else None,
+                               img.get("description"), final["synthese"])
+    resume = (final.get("analyse_texte") or {}).get("resume")
+    if resume and detect_injection(resume):          # the deterministic draft quotes the summary: never echo an injection
+        txt = txt.replace(resume, "[résumé omis : contenu suspect]")
+    uncertain = uncertainty_reasons(final, run)
+    alertes = list(run.alertes)
+    if uncertain:
+        # uncertainty rule: do not conclude, ask for a human check instead
+        txt = ("Conclusion réservée : confiance insuffisante (" + ", ".join(uncertain) + "), "
+               "vérification humaine requise. " + txt)
+        alertes.append("Confiance insuffisante : l'agent ne conclut pas et demande une vérification humaine.")
+    if run.quarantine:
+        txt = "Analyse réalisée sans LLM (contenu suspect) : résultat à faire vérifier par un humain. " + txt
+    reasons = run.review_reasons + [u for u in uncertain if u not in run.review_reasons]
+    final["synthese"] = txt
+    final["alertes"] = list(dict.fromkeys(final["alertes"] + alertes))
+    final["meta"] = {**(final.get("meta") or {}), "synthese_source": src, "mode": mode,
+                     "quarantaine": run.quarantine, "revue_humaine_requise": bool(reasons),
+                     "motifs_revue": reasons, "appels_refuses": run.rejected,
+                     "outils_appeles_par_llm": run.called_by_llm,
+                     "outils_completes_par_orchestrateur": run.completed_by_orchestrator,
+                     "trace": tracer.summary()}
+    return final
+
+
+async def repair_schema(toolbox, run, errs, attempt):
+    """Send each invalid section back to the tool that produced it, then re-run fuse_results.
+    Attempt 0 re-runs the tool; on the next attempt its output is replaced by an error, so
+    fuse_results leaves the section empty (null) with an alert instead of keeping bad values."""
+    from agent.schema import failing_sections
+    tools = sorted({SECTION_TOOL[s] for s in failing_sections(errs) if s in SECTION_TOOL})
+    for t in tools:
+        if attempt == 0:
+            await exec_tool(toolbox, run, t, None, "orchestrateur")
+        else:
+            run.res[t] = {"error": "invalid_tool_output", "retryable": False,
+                          "message": f"sortie de {t} non conforme au schéma, même après un nouvel essai."}
+    # check_coherence uses the text and image results: refresh it if one of them changed
+    if run.needs_coherence() and "check_coherence" in run.res and "check_coherence" not in tools \
+            and {"classify_text", "analyze_image"} & set(tools):
+        await exec_tool(toolbox, run, "check_coherence", None, "orchestrateur")
+    run.alertes.append(f"JSON final non conforme au schéma ({'; '.join(errs)[:300]}) : "
+                       f"renvoyé à {', '.join(tools) or 'fuse_results'} (tentative {attempt + 1}).")
+    await exec_tool(toolbox, run, "fuse_results", None, "orchestrateur")
+    return tools or ["fuse_results"]
 
 
 async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=None, image_override=None, mode=None):
@@ -305,8 +402,13 @@ async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=No
             run.res["classify_text"] = run.res["analyze_text"] = {"error": "invalid_input", "message": "article text is missing.", "retryable": False}
         hits = detect_injection(article.get("title"), article.get("text"))
         if hits:
-            run.alertes.append("Contenu suspect : motif d'injection de prompt détecté dans l'article ; "
-                               "le texte est traité comme donnée et n'est jamais transmis au LLM.")
+            # Quarantine: the deterministic tools cannot be steered by text, so the analysis still runs,
+            # but no LLM sees anything from this article and a human must check the result.
+            run.quarantine = True
+            run.flag_review("injection_prompt_article")
+            run.alertes.append("Contenu suspect : motif d'injection de prompt détecté dans l'article. Analyse mise en "
+                               "quarantaine : aucun appel au LLM, outils déterministes uniquement ; revue humaine requise.")
+            mode = "deterministic"
         if mode == "single":
             await single_agent(toolbox, llm, run, cfg)
         else:
@@ -317,21 +419,25 @@ async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=No
             else:
                 run.alertes.append("Aucune image associée à l'article : analyse d'image ignorée.")
             await fusion_agent(toolbox, llm, run, cfg, mode)
-        fused = run.res.get("fuse_results")
-        if not _ok(fused):
+        final = finalize(run, tracer, mode)
+        if final is None:
+            fused = run.res.get("fuse_results")
             return {"error": "fusion_failed", "message": (fused or {}).get("message", "fuse_results did not run."), "retryable": False}
-        final = {k: v for k, v in fused.items() if k != "_llm_synthese"}
-        statut = final["coherence"]["statut"]
-        img = final.get("analyse_image") or {}
-        txt, src = guard_synthesis(statut, fused.get("_llm_synthese"), img.get("description"), final["synthese"])
-        final["synthese"] = txt
-        final["alertes"] = list(dict.fromkeys(final["alertes"] + run.alertes))
-        final["meta"] = {**(final.get("meta") or {}), "synthese_source": src, "mode": mode,
-                         "outils_appeles_par_llm": run.called_by_llm,
-                         "outils_completes_par_orchestrateur": run.completed_by_orchestrator,
-                         "trace": tracer.summary()}
         ok, errs = validate_final(final)
+        repairs = []
+        for attempt in range(int(cfg.get("schema_repair_attempts", 2))):
+            if ok is not False:
+                break
+            repairs.append({"tentative": attempt + 1, "erreurs": errs,
+                            "outils": await repair_schema(toolbox, run, errs, attempt)})
+            # the LLM synthesis was written from the invalid data: keep only the deterministic draft
+            final = finalize(run, tracer, mode, use_llm_synthesis=False)
+            if final is None:
+                return {"error": "fusion_failed", "message": "fuse_results failed during schema repair.", "retryable": False}
+            ok, errs = validate_final(final)
         final["meta"]["schema_valide"] = ok
+        if repairs:
+            final["meta"]["reparations_schema"] = repairs
         if errs:
             final["meta"]["schema_erreurs"] = errs
         return final

@@ -1,14 +1,16 @@
 # Coherence rules. ALL thresholds live here (nothing hard-coded in the code).
 #
-# PROVISIONAL: the values below are NOT calibrated on a labelled corpus. They are
-# starting points based on the usual range of CLIP cosine scores (matching pairs
-# tend to score higher than unrelated ones). Calibrate them with
-#   python eval/calibrate_thresholds.py   (needs data/image_pairs.csv, split=dev)
-# then copy the result here and set provisional: false.
+# Thresholds chosen from precision/recall curves on the DEV pairs
+#   python scripts/run_threshold_justification.py --apply
+#   -> reports/phase3_calibration/threshold_justification.md (curves, rule, test results)
+# low  = best precision with incoherence-alert recall >= 0.90
+# high = best recall with "coherence_elevee" precision >= 0.95
+# Still flagged provisional: only 28 coherent / 30 incoherent dev pairs, and the
+# "coherent" ones are original MUNIChus pairs not verified by a human.
 provisional: true
 thresholds:
-  high: 0.25      # compatible categories AND similarity >= high  -> coherence_elevee
-  low: 0.18       # similarity < low (or incompatible categories) -> coherence_faible
+  high: 0.2394      # compatible categories AND similarity >= high  -> coherence_elevee
+  low: 0.2324       # similarity < low (or incompatible categories) -> coherence_faible
 min_text_confidence: 0.5    # below -> indeterminee (text category unreliable)
 min_image_confidence: 0.4   # below -> indeterminee (image category unreliable)
 

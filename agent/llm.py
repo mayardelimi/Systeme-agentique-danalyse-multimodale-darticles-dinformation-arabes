@@ -111,10 +111,29 @@ class LLM:
         self.temperature = cfg.get("temperature", 0)
         self.timeout = cfg.get("llm_timeout_s", 120)
         self.retries = int(cfg.get("llm_retries", 2))
+        self.retry_wait = float(cfg.get("llm_retry_wait_s", 2))
         self.tracer = tracer
         self.api_base = cfg.get("api_base")
+        self.pricing = cfg.get("llm_pricing") or {}
         if not self.api_base and self.model.startswith(("ollama/", "ollama_chat/")):
             self.api_base = os.environ.get("OLLAMA_API_BASE", "http://localhost:11434")
+
+    def cost(self, prompt_tokens, completion_tokens):
+        """USD cost of one call: `llm_pricing` in config.yaml, else LiteLLM's price table; 0 for local
+        Ollama; None when the price is unknown."""
+        if self.model.startswith(("ollama/", "ollama_chat/")):
+            return 0.0
+        pin, pout = self.pricing.get("input_per_million"), self.pricing.get("output_per_million")
+        if pin is None or pout is None:
+            try:
+                import litellm
+                info = litellm.model_cost.get(self.model) or litellm.model_cost.get(self.model.split("/", 1)[-1]) or {}
+            except ImportError:
+                info = {}
+            if info.get("input_cost_per_token") is None:
+                return None
+            pin, pout = info["input_cost_per_token"] * 1e6, info.get("output_cost_per_token", 0) * 1e6
+        return round(((prompt_tokens or 0) * pin + (completion_tokens or 0) * pout) / 1e6, 8)
 
     async def _acompletion_with_retry(self, kw: dict, agent: str):
         import litellm
@@ -127,13 +146,14 @@ class LLM:
                     u = getattr(resp, "usage", None)
                     box["prompt_tokens"] = getattr(u, "prompt_tokens", None)
                     box["completion_tokens"] = getattr(u, "completion_tokens", None)
+                    box["cost_usd"] = self.cost(box["prompt_tokens"], box["completion_tokens"])
                     return resp.choices[0].message
                 except Exception as e:
                     last = e
                     box["error"] = type(e).__name__
                     if not any(n in type(e).__name__ for n in _RETRY_NAMES) or attempt == self.retries:
                         raise
-            await asyncio.sleep(min(2 ** attempt * 2, 20))
+            await asyncio.sleep(min(self.retry_wait * 2 ** attempt, 60))   # rate limits reset per minute
         raise last
 
     async def complete(self, messages: list, tools: list | None = None, agent: str = ""):

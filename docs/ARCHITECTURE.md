@@ -36,7 +36,7 @@ Similarity: `cos(A,B) = A·B / (‖A‖‖B‖)`, computed on L2-normalised embe
 ## Coherence rule (`server/config/coherence.yaml`)
 generic image or low confidence -> `indeterminee`; compatible table AND CLIP ≥ high -> `coherence_elevee`;
 incompatible table OR CLIP < low -> `coherence_faible` + alert; otherwise `indeterminee`. No image / no text category -> `indeterminee`.
-**Thresholds (0.27 / 0.18) are PROVISIONAL**, not validated: calibrate with `eval/calibrate_thresholds.py`.
+**Thresholds 0.2324 / 0.2394** chosen from dev precision/recall curves (`scripts/run_threshold_justification.py`); still flagged provisional (labels not human-verified).
 
 ## Changes to the original repository
 Renamed `agent/ config.yaml` -> `agent/config.yaml` (prompt YAML fixed); `builders/build_keyword_idf.py` (import + output path

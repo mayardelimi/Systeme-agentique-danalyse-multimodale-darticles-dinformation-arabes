@@ -17,14 +17,13 @@ from dotenv import load_dotenv  # noqa: E402
 from agent.agent import analyze_article  # noqa: E402
 from agent.client import Session, load_cfg, make_llm  # noqa: E402
 from agent.tracing import Tracer  # noqa: E402
+from eval.tool_calls import aggregate, expected_llm_tools, score_run  # noqa: E402
 
 
-def expected_llm_tools(mode, has_image):
-    base = {"classify_text", "analyze_text"}
-    if has_image:
-        base |= {"analyze_image", "calculate_similarity"}
-    return base | {"check_coherence", "fuse_results"}
 
+def _image_readable(path):
+    """False when an image path is given but no file exists there (calculate_similarity not expected)."""
+    return not path or Path(path).exists() or (ROOT / path).exists()
 
 async def main_async(a):
     cfg = load_cfg()
@@ -39,8 +38,8 @@ async def main_async(a):
         tracer = Tracer(ROOT / "eval" / "trace.jsonl")
         llm = make_llm(cfg, tracer)
         if mode != "deterministic" and llm is None:
-            sys.exit("Missing API key for LLM modes (set GEMINI_API_KEY in .env).")
-        valid = correct = 0; lat, tok, fails = [], 0, []
+            sys.exit("Missing API key for LLM modes (see the model in agent/config.yaml).")
+        valid = 0; lat, tok, cost, fails, scores = [], 0, 0.0, [], []
         async with Session(cfg, tracer) as tb:
             for aid, img in items:
                 t0 = time.perf_counter()
@@ -49,17 +48,23 @@ async def main_async(a):
                 meta = out.get("meta", {})
                 ok = "error" not in out and meta.get("schema_valide") is True
                 valid += ok
-                called = set(meta.get("outils_appeles_par_llm", []))
-                has_img = bool((out.get("analyse_image") or {}) or out.get("article", {}).get("image_path"))
-                good = mode == "deterministic" or (called >= expected_llm_tools(mode, has_img) and not meta.get("outils_completes_par_orchestrateur"))
-                correct += good
-                tok += meta.get("trace", {}).get("tokens", 0)
-                if not ok or not good:
-                    fails.append({"article": aid, "valid": ok, "tools_ok": good, "called": sorted(called),
-                                  "completed_by_orchestrator": meta.get("outils_completes_par_orchestrateur"), "error": out.get("error")})
+                art = out.get("article") or {}
+                exp = expected_llm_tools(mode, has_text=bool(out.get("pretraitement") or out.get("categorie_texte")),
+                                         has_image=bool(img or art.get("image_path")), has_title=bool(art.get("titre")),
+                                         quarantined=bool(meta.get("quarantaine")),
+                                         image_ok=_image_readable(img or art.get("image_path")))
+                sc = score_run(meta, exp)
+                scores.append(sc)
+                tok += meta.get("trace", {}).get("tokens", 0) or 0
+                cost += meta.get("trace", {}).get("cout_usd", 0) or 0
+                if not ok or not sc["correct"]:
+                    fails.append({"article": aid, "valid": ok, "tools_ok": sc["correct"], "missing": sc["missing"],
+                                  "unexpected": sc["unexpected"], "completed_by_orchestrator": sc["completed_by_orchestrator"],
+                                  "error": out.get("error")})
         n = len(items)
-        report[mode] = {"n": n, "json_valid_rate": round(valid / n, 4), "correct_tool_call_rate": round(correct / n, 4),
-                        "mean_latency_ms": round(sum(lat) / n, 1), "tokens_total": tok, "failure_examples": fails[:10]}
+        report[mode] = {"n": n, "json_valid_rate": round(valid / n, 4), **aggregate(scores),
+                        "mean_latency_ms": round(sum(lat) / n, 1), "tokens_total": tok,
+                        "cost_total_usd": round(cost, 6), "failure_examples": fails[:10]}
     (ROOT / "eval" / "results" / "agent_eval.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

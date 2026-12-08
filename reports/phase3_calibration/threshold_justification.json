@@ -1,0 +1,81 @@
+{
+  "low": 0.2324,
+  "high": 0.2394,
+  "low_metrics": {
+    "t": 0.2324,
+    "precision": 0.9032,
+    "recall": 0.9333,
+    "f1": 0.918
+  },
+  "high_metrics": {
+    "t": 0.2394,
+    "precision": 0.9524,
+    "recall": 0.7143,
+    "f1": 0.8163
+  },
+  "n_coherent": 28,
+  "n_incoherent": 30,
+  "target_recall": 0.9,
+  "target_precision": 0.95,
+  "warnings": [
+    "only 28 coherent / 30 incoherent pairs: fewer than 30 per class, thresholds are unreliable (keep them marked provisional)."
+  ],
+  "n_dev_total": 70,
+  "n_dev_generic_excluded": 12,
+  "evaluation": {
+    "provisoire (config actuelle)": {
+      "dev": {
+        "n": 70,
+        "alerte_precision": 0.6061,
+        "alerte_rappel": 0.5714,
+        "elevee_precision": 1.0,
+        "elevee_rappel": 0.1143,
+        "taux_indeterminee": 0.4714
+      },
+      "test": {
+        "n": 70,
+        "alerte_precision": 0.6875,
+        "alerte_rappel": 0.6286,
+        "elevee_precision": 0.875,
+        "elevee_rappel": 0.2,
+        "taux_indeterminee": 0.4286
+      }
+    },
+    "0,22 / 0,22 (proposition phase 3)": {
+      "dev": {
+        "n": 70,
+        "alerte_precision": 0.6111,
+        "alerte_rappel": 0.6286,
+        "elevee_precision": 0.875,
+        "elevee_rappel": 0.2,
+        "taux_indeterminee": 0.3714
+      },
+      "test": {
+        "n": 70,
+        "alerte_precision": 0.6316,
+        "alerte_rappel": 0.6857,
+        "elevee_precision": 0.75,
+        "elevee_rappel": 0.2571,
+        "taux_indeterminee": 0.2857
+      }
+    },
+    "0.2324 / 0.2394 (courbe P/R, choisi)": {
+      "dev": {
+        "n": 70,
+        "alerte_precision": 0.6216,
+        "alerte_rappel": 0.6571,
+        "elevee_precision": 1.0,
+        "elevee_rappel": 0.1714,
+        "taux_indeterminee": 0.3857
+      },
+      "test": {
+        "n": 70,
+        "alerte_precision": 0.619,
+        "alerte_rappel": 0.7429,
+        "elevee_precision": 0.875,
+        "elevee_rappel": 0.2,
+        "taux_indeterminee": 0.2857
+      }
+    }
+  }
+}

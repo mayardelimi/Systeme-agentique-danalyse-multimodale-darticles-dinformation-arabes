@@ -1,7 +1,7 @@
 """Pydantic models for the final French JSON + validation helper."""
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 Statut = Literal["coherence_elevee", "coherence_faible", "indeterminee"]
 
@@ -61,12 +61,20 @@ class ResultatAnalyse(_M):
 
 
 def validate_result(d: dict):
-    """Return (ok: bool|None, errors: list[str]). ok is None if pydantic is missing."""
+    """Return (ok: bool|None, errors: list[str]). ok is None if pydantic is missing.
+    Each error is "<section>.<field>: <message>" so the caller can find the responsible tool."""
     try:
         ResultatAnalyse.model_validate(d)
     except ImportError:
         return None, ["pydantic_not_installed"]
+    except ValidationError as e:
+        return False, [f"{'.'.join(str(p) for p in err['loc']) or '<racine>'}: {err['msg']}"[:300]
+                       for err in e.errors()]
     except Exception as e:
-        return False, [str(e)[:500]]
-    # business rule: a non-elevee coherence must not carry an 'image is confirmed' claim
+        return False, [f"<racine>: {str(e)[:300]}"]
     return True, []
+
+
+def failing_sections(errors: list) -> set:
+    """Top-level keys of the final JSON named in validate_result errors."""
+    return {e.split(":", 1)[0].split(".", 1)[0] for e in errors}

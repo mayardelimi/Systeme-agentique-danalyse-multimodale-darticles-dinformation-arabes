@@ -10,7 +10,7 @@ Design details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Image data: [`do
 |---|---|
 | Coherence logic, image loading/errors, cosine, fusion, guards, tracing, agent workflow (multi / single / deterministic), calibration algorithm | **Executed** (67 unittest tests, 8 skipped, 0 failed) with **test doubles** for CLIP/BLIP/classifier/LLM |
 | Real MCP stdio, real CLIP / BLIP, trained classifier, CAMeL NER, Gemini, Pydantic validation, `eval/*.py` scripts | **Not executed** by the author of this patch (not installable offline). Code is written; run the commands below |
-| Real multimodal evaluation, calibrated thresholds | **Not done**: no real image dataset yet. Thresholds are PROVISIONAL |
+| Coherence thresholds | Chosen from dev precision/recall curves (`scripts/run_threshold_justification.py`, low 0.2324 / high 0.2394), still flagged provisional: 58 dev pairs, labels not human-verified |
 
 ## 1. Install
 ```bash
@@ -93,7 +93,7 @@ Follow [`docs/IMAGE_DATASET.md`](docs/IMAGE_DATASET.md): put licensed files in `
 `data/image_pairs.csv` (`coherent / incoherent / generic`, `dev / test`), then run section 4.
 
 ## 7. Known limitations
-* Thresholds `0.27 / 0.18` are provisional starting points, not validated.
+* Thresholds `0.2324 / 0.2394` come from dev P/R curves on 58 MUNIChus pairs whose "coherent" labels are not human-verified: still provisional.
 * The Arabic quality of `clip-ViT-B-32-multilingual-v1` is not verified here (`scripts/download_models.py` runs a sanity check only); dialects untested.
 * Captions are English; the French synthesis relies on the LLM wording (guarded, never trusted for facts).
 * CLIP measures semantic alignment, not truth; generic images (portrait/logo/archive) stay `indeterminee`.

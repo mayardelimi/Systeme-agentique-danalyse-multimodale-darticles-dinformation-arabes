@@ -4,8 +4,13 @@ mode: multi                # multi | single | deterministic (no LLM at all)
 temperature: 0
 max_steps: 8               # max LLM rounds per agent loop
 llm_timeout_s: 60
-llm_retries: 2             # retries on timeout / rate limit / 5xx
+llm_retries: 3             # retries on timeout / rate limit / 5xx
+llm_retry_wait_s: 10       # wait before retry n = 10 s * 2^n (10, 20, 40): Groq limits tokens per minute
 tool_timeout_s: 180        # first image call loads CLIP/BLIP, so keep it generous
+# LLM price in USD per million tokens, used for the cost metric. Comment out to use
+# LiteLLM's built-in price table instead (check the provider's pricing page).
+# llm_pricing: {input_per_million: 0.075, output_per_million: 0.30}
+schema_repair_attempts: 2  # invalid final JSON: 1) re-run the responsible tool, 2) drop its section (null + alert)
 trace_path: eval/trace.jsonl
 server_command: ["python", "server/server.py"]
 similarity_text_max_chars: 300   # title (+ summary) sent to CLIP

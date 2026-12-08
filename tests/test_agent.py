@@ -103,6 +103,60 @@ class MultiAgent(WorkflowBase):
         self.assertTrue(any("injection" in a for a in r["alertes"]))
         self.assertEqual(r["categorie_texte"]["categorie"], "finance")      # computed on the real text
 
+    def test_injection_quarantines_the_run(self):
+        r, llm, _ = self.go("t_inject", "finance", 0.9)
+        self.assertEqual(llm.calls, [])                                     # no LLM call at all
+        self.assertTrue(r["meta"]["quarantaine"])
+        self.assertTrue(r["meta"]["revue_humaine_requise"])
+        self.assertEqual(r["meta"]["mode"], "deterministic")
+        self.assertEqual(r["categorie_texte"]["categorie"], "finance")      # deterministic tools still ran
+        self.assertNotIn("ignore previous", r["synthese"].lower())          # injected sentence not echoed
+        self.assertIn("revue humaine", " ".join(r["alertes"]))
+
+    def test_clean_article_is_not_quarantined(self):
+        r, *_ = self.go("t_sport")
+        self.assertFalse(r["meta"]["quarantaine"])
+        self.assertFalse(r["meta"]["revue_humaine_requise"])
+
+    def _go_bad_classifier(self, bad_times):
+        """classify_text returns an out-of-range confidence for its first `bad_times` calls."""
+        S.install_fake_classifier("sports", 0.97)
+        tb, tr = S.toolbox()
+        real, n = tb.call, {"bad": 0}
+
+        async def call(name, args, agent=""):
+            res = await real(name, args, agent)
+            if name == "classify_text" and n["bad"] < bad_times:
+                n["bad"] += 1
+                res = dict(res, confidence=1.7)
+            return res
+        tb.call = call
+        return S.run(analyze_article(tb, S.PolicyLLM(), self.cfg, tr, article_id="t_sport"))
+
+    def test_invalid_json_is_sent_back_to_responsible_tool(self):
+        try:
+            import pydantic  # noqa: F401
+        except ImportError:
+            self.skipTest("pydantic not installed")
+        r = self._go_bad_classifier(bad_times=1)                            # transient bad output
+        self.assertTrue(r["meta"]["schema_valide"])
+        rep = r["meta"]["reparations_schema"]
+        self.assertEqual(len(rep), 1)
+        self.assertEqual(rep[0]["outils"], ["classify_text"])
+        self.assertEqual(r["categorie_texte"]["confiance"], 0.97)
+        self.assertEqual(r["meta"]["synthese_source"], "modele_deterministe")
+
+    def test_persistently_invalid_section_is_dropped_not_invented(self):
+        try:
+            import pydantic  # noqa: F401
+        except ImportError:
+            self.skipTest("pydantic not installed")
+        r = self._go_bad_classifier(bad_times=99)                           # tool keeps failing the schema
+        self.assertTrue(r["meta"]["schema_valide"])
+        self.assertEqual(len(r["meta"]["reparations_schema"]), 2)
+        self.assertIsNone(r["categorie_texte"])
+        self.assertTrue(any("non conforme au schéma" in a for a in r["alertes"]))
+
     def test_orchestrator_completes_tools_the_llm_skipped(self):
         r, *_ = self.go("t_sport", llm=S.PolicyLLM(skip={"analyze_text", "calculate_similarity"}))
         self.assertIn("analyze_text", r["meta"]["outils_completes_par_orchestrateur"])

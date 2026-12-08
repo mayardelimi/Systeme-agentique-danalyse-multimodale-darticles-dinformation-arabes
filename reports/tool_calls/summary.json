@@ -1,0 +1,55 @@
+{
+  "model": "groq/openai/gpt-oss-20b",
+  "multi": {
+    "n": 30,
+    "correct_tool_call_rate": 0.9333,
+    "call_precision": 1.0,
+    "call_recall": 0.9722,
+    "runs_with_unnecessary_calls": 0,
+    "runs_with_missing_calls": 2,
+    "runs_with_wrong_order": 0,
+    "errors": 0,
+    "runs_interrupted_by_llm_error": 2,
+    "correct_tool_call_rate_excluding_llm_errors": 1.0,
+    "mean_latency_ms": 14139.3,
+    "p95_latency_ms": 34310.7,
+    "mean_llm_calls": 5.0,
+    "tokens_total": 127491,
+    "cost_total_usd": 0.031836,
+    "cost_per_article_usd": 0.001061,
+    "by_kind": {
+      "texte_et_image": 1.0,
+      "texte_seul": 0.8,
+      "image_seule": 1.0,
+      "image_introuvable": 1.0,
+      "image_non_appariee": 0.6667,
+      "injection": 1.0
+    }
+  },
+  "single": {
+    "n": 30,
+    "correct_tool_call_rate": 0.2,
+    "call_precision": 1.0,
+    "call_recall": 0.2881,
+    "runs_with_unnecessary_calls": 0,
+    "runs_with_missing_calls": 23,
+    "runs_with_wrong_order": 0,
+    "errors": 0,
+    "runs_interrupted_by_llm_error": 21,
+    "correct_tool_call_rate_excluding_llm_errors": 0.6667,
+    "mean_latency_ms": 66407.8,
+    "p95_latency_ms": 145207.6,
+    "mean_llm_calls": 4.87,
+    "tokens_total": 101566,
+    "cost_total_usd": 0.021868,
+    "cost_per_article_usd": 0.000729,
+    "by_kind": {
+      "texte_et_image": 0.2,
+      "texte_seul": 0.0,
+      "image_seule": 0.0,
+      "image_introuvable": 0.0,
+      "image_non_appariee": 0.0,
+      "injection": 1.0
+    }
+  }
+}

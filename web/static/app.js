@@ -415,6 +415,15 @@
   ];
 
   /* Map the agent's full result to the compact JSON the project specifies. */
+  const REVIEW_REASONS = {
+    injection_prompt_article: "injection de prompt détectée dans l'article (analyse sans LLM)",
+    injection_prompt_image: "injection de prompt détectée dans la description de l'image",
+    confiance_texte_faible: "catégorie du texte incertaine",
+    confiance_image_faible: "catégorie de l'image incertaine",
+    texte_non_classe: "texte non classé (hors périmètre, p. ex. non arabe)",
+    confiance_faible: "confiance insuffisante pour juger la cohérence",
+  };
+
   function toSimpleJson(d) {
     const ct = d.categorie_texte || null;
     const at = d.analyse_texte || {};
@@ -428,6 +437,7 @@
       categorie_image: ai ? ai.categorie_visuelle || null : null,
       coherence_texte_image: hasBothInputs(d) ? (COH[coh.statut] || COH.indeterminee).label : null,
       synthese: d.synthese || "",
+      verification_humaine_requise: !!(d.meta && d.meta.revue_humaine_requise),
     };
   }
 
@@ -519,9 +529,13 @@
       (latency ? ` · ${(latency / 1000).toFixed(1).replace(".", ",")} s` : "") +
       (meta.synthese_source ? ` · synthèse ${meta.synthese_source}` : "");
     q("r-synthese").textContent = d.synthese || "";
+    const reasons = meta.motifs_revue || [];
+    q("r-review").classList.toggle("hidden", !meta.revue_humaine_requise);
+    q("r-review-why").textContent = reasons.map((r) => REVIEW_REASONS[r] || r).join(" · ");
 
     // text card
-    q("r-text-cat").textContent = ct ? ct.categorie : "Sans texte";
+    const hadText = !!(ct || d.pretraitement);
+    q("r-text-cat").textContent = ct ? ct.categorie : hadText ? "Non classé" : "Sans texte";
     q("r-text-conf").textContent = ct ? fmtPct(ct.confiance) : "—";
     for (const it of (ct && ct.top3) || []) {
       const li = document.createElement("li");
@@ -539,7 +553,7 @@
     const kws = q("r-keywords");
     if ((at.mots_cles || []).length) at.mots_cles.forEach((k) => kws.appendChild(tag(k)));
     else kws.appendChild(tag("Aucun mot-clé", null, "tag tag-empty"));
-    q("r-summary").textContent = at.resume || (ct ? "Résumé indisponible." : "Aucun texte fourni — analyse fondée sur l'image seule.");
+    q("r-summary").textContent = at.resume || (hadText ? "Résumé indisponible." : "Aucun texte fourni — analyse fondée sur l'image seule.");
 
     // image card
     const img = q("r-img");
@@ -576,6 +590,9 @@
     q("r-mode").textContent = meta.mode || "—";
     q("r-schema").textContent = meta.schema_valide ? "Valide (Pydantic)" : meta.schema_valide === false ? "Invalide" : "—";
     q("r-latency").textContent = `outils ${tr.latence_outils_ms ?? "—"} ms · LLM ${tr.latence_llm_ms ?? "—"} ms`;
+    q("r-cost").textContent = typeof tr.cout_usd === "number"
+      ? `${tr.cout_usd.toFixed(6)} $ · ${tr.tokens ?? 0} jetons` + (tr.appels_llm_sans_prix ? " (prix inconnu pour certains appels)" : "")
+      : "—";
     q("r-tools").textContent = (meta.outils_appeles_par_llm || []).join(", ") || "aucun";
 
     q("r-copy").addEventListener("click", async (e) => {
