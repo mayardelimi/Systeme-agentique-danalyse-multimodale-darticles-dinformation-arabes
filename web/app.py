@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -43,6 +43,44 @@ _state: dict = {
 }
 
 _ID_RE = re.compile(r"^[0-9a-f]{12}$")
+
+
+class HumanSession:
+    """One analysis that may pause to ask the user a question (human in the loop).
+
+    The analysis runs as a background task. When the agent calls ask_human(), the question is pushed to
+    `events` and the agent waits on a future. The HTTP request that is waiting on `events` (the first
+    /api/analyze call, then each /answer call) returns the question to the browser; the browser's answer
+    resolves the future and the same task continues. No state needs to be saved between requests.
+    Unanswered questions fall back to the cautious default after `timeout` seconds."""
+
+    def __init__(self, timeout: float):
+        self.id = uuid.uuid4().hex
+        self.timeout = timeout
+        self.events: asyncio.Queue = asyncio.Queue()
+        self.pending: Optional[tuple] = None          # (question dict, future)
+        self.task: Optional[asyncio.Task] = None
+
+    async def ask_human(self, question: dict):
+        fut = asyncio.get_running_loop().create_future()
+        self.pending = (question, fut)
+        await self.events.put({"status": "question", "session_id": self.id, "question": question})
+        try:
+            return await asyncio.wait_for(fut, self.timeout)
+        except asyncio.TimeoutError:
+            return None
+        finally:
+            self.pending = None
+
+    async def next_event(self) -> JSONResponse:
+        ev = await self.events.get()
+        if ev["status"] == "question":
+            return JSONResponse(status_code=202, content=ev)
+        _sessions.pop(self.id, None)
+        return JSONResponse(status_code=ev.get("http_status", 200), content=ev["result"])
+
+
+_sessions: dict = {}
 
 
 @asynccontextmanager
@@ -109,6 +147,7 @@ async def analyze(
     source: Optional[str] = Form(None),
     published_date: Optional[str] = Form(None),
     mode: Optional[str] = Form(None),
+    interactive: bool = Form(False),
     image: Optional[UploadFile] = File(None),
 ):
     title_clean = title.strip()
@@ -157,31 +196,69 @@ async def analyze(
             "date": published_date.strip() if published_date and published_date.strip() else None,
         }
 
-        tracer = Tracer(ROOT / cfg.get("trace_path", "eval/trace.jsonl"))
-        llm = make_llm(cfg, tracer) if selected_mode != "deterministic" else None
+        hitl = (cfg.get("human_in_the_loop") or {})
+        session = HumanSession(float(hitl.get("timeout_s", 300)))
+        ask = session.ask_human if interactive and hitl.get("enabled", True) else None
+        _sessions[session.id] = session
+        session.task = asyncio.create_task(
+            _run_analysis(session, tb, cfg, article, selected_mode, ask, content_clean, data, tmp_path))
+        tmp_path = None                      # the task owns the temporary image from now on
+        return await session.next_event()
+    finally:
+        _unlink(tmp_path)
 
+
+def _unlink(path: Optional[Path]) -> None:
+    if path is not None and path.exists():
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
+async def _run_analysis(session, tb, cfg, article, mode, ask, text, image_bytes, tmp_path):
+    try:
+        tracer = Tracer(ROOT / cfg.get("trace_path", "eval/trace.jsonl"))
+        llm = make_llm(cfg, tracer) if mode != "deterministic" else None
         async with _state["lock"]:
             tb.tracer = tracer
-            result = await analyze_article(tb, llm, cfg, tracer, article=article, mode=selected_mode)
-
+            result = await analyze_article(tb, llm, cfg, tracer, article=article, mode=mode, ask_human=ask)
         if "error" in result:
-            return JSONResponse(status_code=500, content=result)
+            await session.events.put({"status": "done", "http_status": 500, "result": result})
+            return
         store: Optional[HistoryStore] = _state.get("history")
         if store is not None:
             try:
-                entry = await asyncio.to_thread(
-                    store.add, text=content_clean, mode=selected_mode, result=result, image_bytes=data
-                )
+                entry = await asyncio.to_thread(store.add, text=text, mode=mode, result=result, image_bytes=image_bytes)
                 result = {**result, "history_id": entry["id"]}
             except Exception:  # history is best-effort; never fail the analysis because of it
                 pass
-        return JSONResponse(status_code=200, content=result)
+        await session.events.put({"status": "done", "result": result})
+    except Exception as e:
+        await session.events.put({"status": "done", "http_status": 500,
+                                  "result": {"error": type(e).__name__, "message": str(e)[:300]}})
     finally:
-        if tmp_path is not None and tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except OSError:
-                pass
+        _unlink(tmp_path)
+        # nobody may come back for the result (tab closed): forget the session later
+        asyncio.get_running_loop().call_later(session.timeout + 60, _sessions.pop, session.id, None)
+
+
+@app.post("/api/analyze/{session_id}/answer")
+async def answer(session_id: str, payload: dict = Body(...)):
+    session: Optional[HumanSession] = _sessions.get(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session inconnue ou expirée.")
+    if session.pending is None:
+        raise HTTPException(status_code=409, detail="Aucune question en attente pour cette session.")
+    question, fut = session.pending
+    if payload.get("question_id") != question.get("id"):
+        raise HTTPException(status_code=409, detail="Cette question n'est plus en attente.")
+    values = [o["value"] for o in question["options"]]
+    if payload.get("answer") not in values:
+        raise HTTPException(status_code=400, detail=f"Réponse invalide. Choix possibles : {values}")
+    if not fut.done():
+        fut.set_result(payload["answer"])
+    return await session.next_event()
 
 
 def _history_store() -> HistoryStore:
