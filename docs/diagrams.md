@@ -15,6 +15,7 @@ flowchart LR
         U1["Interface web<br/>FastAPI · web/app.py"]
         U2["Ligne de commande<br/>agent/client.py"]
         D1[("Article : id, ou titre + texte arabe<br/>+ image facultative")]
+        HU(("Utilisateur<br/>répond aux questions<br/>de l'agent"))
     end
 
     %% ---------- Client agentique ----------
@@ -53,6 +54,9 @@ flowchart LR
 
     U1 --> OR
     U2 --> OR
+    OR <-. "ask_human : question ⇄ réponse<br/>quarantaine · catégorie incertaine" .-> HU
+    HU --- U1
+    HU --- U2
     D1 -.-> U1
     D1 -.-> U2
     OR -- "1" --> AT
@@ -83,6 +87,7 @@ flowchart LR
     classDef outil fill:#e6f5ea,stroke:#3c8c55,color:#123a1f
     classDef modele fill:#eeeeee,stroke:#777,color:#222
     classDef sortie fill:#dff3f3,stroke:#2d8a8a,color:#0f3333
+    classDef humain fill:#ffe9d6,stroke:#d9822b,color:#3d2000
     class U1,U2,D1 entree
     class OR,TB orch
     class AT,AI,AF,LM llm
@@ -90,6 +95,7 @@ flowchart LR
     class T0,T1,T2,T3 outil
     class M1,M2,M3,M4,C1,C2 modele
     class OUT,TR sortie
+    class HU humain
 ```
 
 ### Légende
@@ -102,6 +108,7 @@ flowchart LR
 | Rouge | **Garde-fous** | Détection d'injection de prompt, contrôle de la synthèse, validation Pydantic du JSON final, bascule en mode déterministe si le LLM est indisponible. |
 | Vert | **Serveur MCP et outils** | 10 outils déterministes exposés en stdio. Chacun renvoie un résultat JSON, ou `{error, message, retryable}`. Le serveur ne dépend d'aucun LLM. |
 | Gris | **Modèles locaux et données** | Modèles chargés par le serveur (classifieur, CLIP, BLIP, NER), configuration des seuils de cohérence et corpus. |
+| Orange | **Humain dans la boucle** | L'orchestrateur peut suspendre l'analyse pour poser une question à l'utilisateur (`ask_human`), dans deux cas : libérer ou non un article mis en quarantaine pour injection de prompt, et choisir la bonne catégorie parmi le top 3 quand la confiance du classifieur est < 0,5. Dans l'interface web, la question s'affiche comme une carte avec des boutons (`/api/analyze` renvoie 202 + la question, `/api/analyze/{session}/answer` reprend la même analyse) ; en ligne de commande, avec `--interactive`. Sans réponse en 5 min, ou sans utilisateur connecté (évaluations, API), le comportement prudent s'applique. Chaque décision est enregistrée dans `meta.decisions_humaines`. |
 | Turquoise | **Sorties** | JSON final validé (clés en français) et trace de chaque appel (outil, latence, jetons). |
 
 Flèches : trait plein = appel ; double trait = protocole MCP ; pointillés = données lues ou écrites.
@@ -124,7 +131,13 @@ sequenceDiagram
     O->>S: get_article(id)
     S-->>O: titre, texte, chemin d'image
     O->>O: detect_injection(titre, texte)
-    Note over O: motif suspect : quarantaine, la suite se fait sans LLM et une revue humaine est demandée
+    opt motif d'injection détecté
+        rect rgba(217,130,43,0.12)
+        O-->>U: question : « Le LLM doit-il quand même lire l'article ? » + passage suspect
+        U->>O: Garder en quarantaine (défaut) / Libérer l'article
+        end
+        Note over O: garder ou pas de réponse : quarantaine, la suite se fait sans LLM et une revue humaine est demandée.<br/>libérer : faux positif, analyse normale (alerte conservée)
+    end
 
     rect rgba(122,79,181,0.08)
     Note over O,S: Agent 1 · texte
@@ -138,6 +151,14 @@ sequenceDiagram
         O-->>AT: résultats des outils (JSON)
     end
     O->>S: ensure() : lance tout outil requis que le LLM n'a pas appelé (+ alerte)
+    end
+
+    opt confiance de classify_text < 0,5
+        rect rgba(217,130,43,0.12)
+        O-->>U: question : « Laquelle est la bonne ? » 1. top1 · 2. top2 · 3. top3 · je ne sais pas
+        U->>O: choix de l'utilisateur
+        end
+        Note over O: choix : la catégorie est remplacée (source humain) avant les agents image et fusion.<br/>je ne sais pas ou pas de réponse : catégorie laissée incertaine, revue humaine demandée
     end
 
     rect rgba(59,110,165,0.08)
@@ -169,6 +190,9 @@ sequenceDiagram
     O-->>U: JSON final en français
 ```
 
+Les deux échanges en orange sont les points d'**intervention humaine** : l'analyse est suspendue (la même
+exécution attend la réponse, rien n'est sauvegardé entre les requêtes), puis reprend avec le choix de l'utilisateur.
+
 Les trois agents ne communiquent pas entre eux : chacun reçoit de l'orchestrateur sa tâche et ses outils,
 et les résultats de l'agent texte servent d'entrée à l'agent image (titre + résumé pour la similarité CLIP),
 puis à l'agent fusion. En bref : les **agents LLM décident quels outils appeler**, l'**orchestrateur décide avec quelles données**, et le
@@ -192,14 +216,24 @@ flowchart TD
     E -- non --> E1["Mode déterministe<br/>+ alerte LLM indisponible"]
     E -- oui --> F
     E1 --> F{"Motif d'injection dans<br/>le titre ou le texte ?"}
-    F -- oui --> F1["Quarantaine : plus aucun appel au LLM<br/>outils déterministes seulement<br/>revue humaine requise"]
+    F -- oui --> Q1{"Utilisateur connecté<br/>et mode avec LLM ?"}
+    Q1 -- oui --> Q2[/"Question à l'utilisateur :<br/>le LLM doit-il lire l'article ?"/]
+    Q2 -- "Libérer : faux positif" --> F2["Analyse normale<br/>+ alerte quarantaine levée"]
+    Q2 -- "Garder, ou pas de réponse en 5 min" --> F1
+    Q1 -- non --> F1["Quarantaine : plus aucun appel au LLM<br/>outils déterministes seulement<br/>revue humaine requise"]
     F -- non --> G
+    F2 --> G
     F1 --> G{"Texte majoritairement arabe ?"}
     G -- non --> G1["Hors périmètre : erreur not_arabic<br/>catégorie et analyse = null + alerte"]
     G -- oui --> H{"Confiance de classification<br/>inférieure à 0,5 ?"}
-    H -- oui --> H1["Alerte : catégorie peu fiable<br/>top3 conservé"]
+    H -- oui --> Q3{"Utilisateur connecté ?"}
+    Q3 -- oui --> Q4[/"Question à l'utilisateur :<br/>choisir parmi le top 3"/]
+    Q4 -- "option 1, 2 ou 3" --> H2["Catégorie = choix de l'utilisateur<br/>source humain, confiance du modèle gardée<br/>pas de revue nécessaire"]
+    Q4 -- "je ne sais pas, ou pas de réponse" --> H1
+    Q3 -- non --> H1["Alerte : catégorie peu fiable<br/>top3 conservé, revue humaine requise"]
     H -- non --> I
     H1 --> I
+    H2 --> I
     G1 --> I{"Image lisible ?"}
     I -- "non : absente, introuvable, illisible" --> I1["Analyse texte seul<br/>champs image = null + alerte"]
     I -- oui --> J
@@ -241,10 +275,12 @@ flowchart TD
     classDef alerte fill:#fff4dc,stroke:#b8860b,color:#3a2c00
     classDef ok fill:#e6f5ea,stroke:#3c8c55,color:#123a1f
     classDef indet fill:#eeeeee,stroke:#777,color:#222
+    classDef humain fill:#ffe9d6,stroke:#d9822b,color:#3d2000
     class X1,X2,X3,G1,K5,S1,Z2 rejet
     class E1,F1,H1,I1,K3,R1,R2 alerte
     class K4,S2,Z ok
     class K1,K2,K6 indet
+    class Q2,Q4,F2,H2 humain
 ```
 
 ### Comment lire l'arbre
@@ -253,10 +289,10 @@ flowchart TD
 |---|---|---|
 | **Entrée invalide** : vide, trop courte, image illisible ou trop lourde | `web/app.py`, `server/tools/vision.py` | Rejet 400 avant l'analyse, ou erreur outil `{error, message, retryable}` puis analyse du texte seul. Le système ne remplit jamais les champs image lui-même. |
 | **Hors périmètre** : texte non arabe | `classify_text` / `analyze_text` → `not_arabic` | Pas de catégorie inventée : `null` + alerte. |
-| **Confiance faible** : texte < 0,5, image < 0,4 | `tools_text.py`, `check_coherence` | Alerte « peu fiable » ; la cohérence passe en `indeterminee`, donc la synthèse se fonde sur le texte seul. |
+| **Confiance faible** : texte < 0,5, image < 0,4 | `tools_text.py`, `check_coherence`, `ask_text_category` | Texte : l'agent demande à l'utilisateur de choisir parmi le top 3 ; son choix remplace la catégorie pour la suite de l'analyse. Sans réponse (ou image peu fiable) : alerte « peu fiable », la cohérence passe en `indeterminee`, la synthèse se fonde sur le texte seul et une revue humaine est demandée. |
 | **Cas ambigu** : image générique, score CLIP entre les deux seuils, score indisponible | `check_coherence` | `indeterminee` : le système préfère ne pas conclure plutôt que conclure à tort. |
 | **Contradiction** : catégories incompatibles ou score très bas | `check_coherence` | `coherence_faible` + alerte explicite ; l'image est exclue de la synthèse. |
-| **Injection de prompt** dans l'article | `analyze_article`, `agent/guards.py` | Quarantaine : l'analyse continue avec les seuls outils déterministes (ils ne peuvent pas être manipulés par le texte), aucun appel au LLM, `meta.revue_humaine_requise = true`, et la synthèse ne reprend pas la phrase suspecte. |
+| **Injection de prompt** dans l'article | `analyze_article`, `ask_release_quarantine`, `agent/guards.py` | L'utilisateur voit le passage suspect et peut libérer l'article s'il s'agit d'un faux positif. Sinon (choix par défaut, ou pas de réponse), quarantaine : l'analyse continue avec les seuls outils déterministes (ils ne peuvent pas être manipulés par le texte), aucun appel au LLM, `meta.revue_humaine_requise = true`, et la synthèse ne reprend pas la phrase suspecte. |
 | **LLM défaillant** | `tool_loop` | Une erreur du LLM fait basculer sur le mode déterministe ; une synthèse suspecte est remplacée par le brouillon déterministe. |
 | **JSON non conforme** | `repair_schema` | La section invalide est renvoyée à l'outil qui l'a produite (un nouvel essai), puis, si elle reste invalide, elle est vidée (`null` + alerte). Le détail figure dans `meta.reparations_schema`. |
 

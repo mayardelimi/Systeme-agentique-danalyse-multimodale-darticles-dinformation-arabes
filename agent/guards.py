@@ -19,6 +19,25 @@ def detect_injection(*texts) -> list:
     return sorted(set(hits))
 
 
+def injection_excerpts(*texts, width=40) -> list:
+    """The suspicious passages themselves (with a little context, overlapping ones merged),
+    to show a human what was detected."""
+    out = []
+    for t in texts:
+        if not isinstance(t, str):
+            continue
+        spans = sorted((max(0, m.start() - width), min(len(t), m.end() + width))
+                       for m in (rx.search(t) for rx in _RX) if m)
+        merged = []
+        for a, b in spans:
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        out += [("…" if a else "") + t[a:b].strip() + ("…" if b < len(t) else "") for a, b in merged]
+    return list(dict.fromkeys(out))
+
+
 def guard_synthesis(statut, candidate, image_description, fallback, max_chars=1200):
     """Accept an LLM synthesis only if it is safe; otherwise return the deterministic draft.
     Returns (text, source)."""

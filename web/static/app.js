@@ -438,6 +438,7 @@
       coherence_texte_image: hasBothInputs(d) ? (COH[coh.statut] || COH.indeterminee).label : null,
       synthese: d.synthese || "",
       verification_humaine_requise: !!(d.meta && d.meta.revue_humaine_requise),
+      categorie_validee_par_humain: !!(ct && ct.source === "humain"),
     };
   }
 
@@ -536,7 +537,7 @@
     // text card
     const hadText = !!(ct || d.pretraitement);
     q("r-text-cat").textContent = ct ? ct.categorie : hadText ? "Non classé" : "Sans texte";
-    q("r-text-conf").textContent = ct ? fmtPct(ct.confiance) : "—";
+    q("r-text-conf").textContent = ct ? (ct.source === "humain" ? `choisie par vous (modèle : ${fmtPct(ct.confiance_modele)})` : fmtPct(ct.confiance)) : "—";
     for (const it of (ct && ct.top3) || []) {
       const li = document.createElement("li");
       const a = document.createElement("span"); a.textContent = it.category ?? it.categorie;
@@ -627,6 +628,76 @@
     replaceEl.replaceWith(node);
   }
 
+  /* ---------------- human in the loop ---------------- */
+  const CAT_FR = { culture: "Culture", finance: "Économie", medical: "Médecine", politics: "Politique",
+                   religion: "Religion", sports: "Sport", tech: "Technologie" };
+  const catLabel = (c) => CAT_FR[c] || c;
+
+  /* Show the agent's question as a card in the thread; resolves with the chosen option value. */
+  function askUser(question, beforeEl) {
+    return new Promise((resolve) => {
+      const node = document.createElement("div");
+      node.className = "msg msg-ai";
+      node.innerHTML = `<div class="avatar-ai" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.5L12 15l-1.8-4.5L5.5 9l4.7-1.4Z"/></svg></div>
+        <div class="ask-card" role="group"><span class="ask-kicker">Votre avis est nécessaire</span><p class="ask-q"></p><p class="ask-ctx"></p><div class="ask-options"></div></div>`;
+      const card = node.querySelector(".ask-card");
+      card.setAttribute("aria-label", question.question);
+      node.querySelector(".ask-q").textContent = question.question;
+      const ctx = question.contexte || {};
+      const ctxEl = node.querySelector(".ask-ctx");
+      if (question.type === "quarantaine" && (ctx.extraits || []).length) { ctxEl.textContent = "Passage suspect : « " + ctx.extraits.join(" » · « ") + " »"; ctxEl.dir = "auto"; }
+      else ctxEl.remove();
+      const box = node.querySelector(".ask-options");
+      question.options.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ask-opt";
+        const isCat = question.type === "categorie_texte" && o.value !== "incertain";
+        const label = document.createElement("span");
+        label.className = "ask-label";
+        label.textContent = (isCat ? `${i + 1}. ` : "") + (isCat ? catLabel(o.label) : o.label);
+        b.appendChild(label);
+        if (o.confiance !== undefined) {
+          const c = document.createElement("span"); c.className = "ask-conf"; c.textContent = fmtPct(o.confiance);
+          b.appendChild(c);
+        }
+        if (o.detail) {
+          const d = document.createElement("small"); d.textContent = o.detail;
+          b.appendChild(d);
+        }
+        if (o.value === question.default) b.classList.add("is-default");
+        b.addEventListener("click", () => {
+          box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          b.classList.add("chosen");
+          card.classList.add("answered");
+          resolve(o.value);
+        });
+        box.appendChild(b);
+      });
+      thread.insertBefore(node, beforeEl);
+      scrollToBottom();
+      box.querySelector("button").focus({ preventScroll: true });
+    });
+  }
+
+  /* /api/analyze answers 202 + a question while the agent waits for the user; loop until the result. */
+  async function analyzeWithHuman(fd, typing) {
+    let resp = await fetch("/api/analyze", { method: "POST", body: fd });
+    let data = await resp.json().catch(() => ({}));
+    while (resp.status === 202 && data.status === "question") {
+      typing.classList.add("hidden");
+      const answer = await askUser(data.question, typing);
+      typing.classList.remove("hidden");
+      scrollToBottom();
+      resp = await fetch(`/api/analyze/${encodeURIComponent(data.session_id)}/answer`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question_id: data.question.id, answer }),
+      });
+      data = await resp.json().catch(() => ({}));
+    }
+    return { resp, data };
+  }
+
   /* ---------------- submit ---------------- */
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -639,6 +710,7 @@
     const fd = new FormData();
     if (text) fd.append("content", text);
     fd.append("mode", $("mode").value);
+    fd.append("interactive", "true");
     if (selectedFile) fd.append("image", selectedFile, selectedFile.name || "image.png");
 
     // keep the image URL alive for this message; the composer gets a fresh slot
@@ -658,8 +730,7 @@
     busy = true;
     submitBtn.disabled = true;
     try {
-      const resp = await fetch("/api/analyze", { method: "POST", body: fd });
-      const data = await resp.json().catch(() => ({}));
+      const { resp, data } = await analyzeWithHuman(fd, typing);
       if (!resp.ok || data.error) {
         errorMessage(data.detail || data.message || data.error || `Erreur HTTP ${resp.status}`, typing);
         return;

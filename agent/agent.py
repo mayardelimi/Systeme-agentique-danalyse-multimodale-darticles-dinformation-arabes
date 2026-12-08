@@ -1,17 +1,6 @@
-"""Multi-agent orchestration.
-
-Orchestrator (deterministic Python control flow, no LLM call: saves quota)
-  -> Text agent    (LLM chooses/calls classify_text + analyze_text)
-  -> Image agent   (LLM chooses/calls analyze_image + calculate_similarity)
-  -> Fusion agent  (LLM calls check_coherence + fuse_results, then writes the French synthesis)
-Key safety design: article body / image path / scores are bound to tool arguments by
-the system, never copied by the LLM; the final JSON is assembled from tool outputs;
-the LLM only contributes tool choices and the `synthese` text (guarded).
-Modes: multi | single | deterministic (no LLM, fixed tool order).
-"""
 import json
 
-from agent.guards import detect_injection, guard_synthesis
+from agent.guards import detect_injection, guard_synthesis, injection_excerpts
 from agent.llm import MissingApiKey, check_api_key
 
 
@@ -19,7 +8,6 @@ def _ok(d):
     return isinstance(d, dict) and "error" not in d
 
 
-# ------------------------------------------------------------ schema helpers
 def clean_schema(s):
     """Make an MCP JSON schema acceptable to Gemini/LiteLLM (no null-anyOf, titles, defaults)."""
     if isinstance(s, list):
@@ -61,6 +49,7 @@ class Run:
         self.quarantine = False       # prompt injection in the article: no LLM call at all
         self.review_reasons = []      # why a human must check this result (empty = no review needed)
         self.rejected = []            # tool calls refused by the orchestrator (not allowed / bad arguments)
+        self.human_decisions = []     # questions asked to the user during the run, with the answers
 
     def flag_review(self, reason):
         if reason not in self.review_reasons:
@@ -303,6 +292,65 @@ def validate_final(d):
     return validate_result(d)
 
 
+# ------------------------------------------------------- human in the loop
+async def ask(ask_human, run, question):
+    """Ask the user one question mid-run. No hook, no answer (timeout) or an unknown answer -> the default,
+    i.e. the cautious behaviour the agent would have had without a human."""
+    if ask_human is None:                    # no human connected (batch, eval, API): nothing is asked
+        return question["default"], False
+    values = [o["value"] for o in question["options"]]
+    try:
+        answer = await ask_human(question)
+    except Exception:
+        answer = None
+    by = "utilisateur" if answer in values else "défaut (pas de réponse)"
+    if answer not in values:
+        answer = question["default"]
+    run.human_decisions.append({"type": question["type"], "question": question["question"],
+                                "options": values, "reponse": answer, "par": by})
+    return answer, by == "utilisateur"
+
+
+async def ask_release_quarantine(ask_human, run, hits):
+    """Prompt injection detected: the user decides whether the LLM may read this article anyway."""
+    q = {"id": "quarantaine", "type": "quarantaine",
+         "question": "Un motif d'injection de prompt a été détecté dans l'article. Le LLM doit-il quand même le lire ?",
+         "contexte": {"extraits": injection_excerpts(run.article.get("title"), run.text())[:3]},
+         "options": [{"value": "garder", "label": "Garder en quarantaine",
+                      "detail": "Outils déterministes uniquement, aucun appel au LLM (recommandé)."},
+                     {"value": "liberer", "label": "Libérer l'article",
+                      "detail": "C'est un faux positif : analyse normale avec le LLM."}],
+         "default": "garder"}
+    answer, by_user = await ask(ask_human, run, q)
+    return answer == "liberer" and by_user
+
+
+async def ask_text_category(ask_human, toolbox, run):
+    """Low-confidence text category: the user picks the right one among the model's top 3.
+    The choice replaces the category for the rest of the run (coherence, fusion, synthesis)."""
+    ct = run.res.get("classify_text")
+    if not (_ok(ct) and ct.get("low_confidence") and ct.get("top3")):
+        return False
+    top3 = ct["top3"]
+    q = {"id": "categorie_texte", "type": "categorie_texte",
+         "question": f"Le modèle hésite sur la catégorie du texte (confiance {ct.get('confidence', 0):.2f}). "
+                     "Laquelle est la bonne ?",
+         "contexte": {"titre": run.article.get("title"), "extrait": (run.text() or "")[:300]},
+         "options": [{"value": o["category"], "label": o["category"], "confiance": o["confidence"]} for o in top3]
+                    + [{"value": "incertain", "label": "Aucune / je ne sais pas",
+                        "detail": "Garder la catégorie incertaine et demander une revue."}],
+         "default": "incertain"}
+    answer, by_user = await ask(ask_human, run, q)
+    if not by_user or answer == "incertain":
+        return False
+    run.res["classify_text"] = {**ct, "category": answer, "confidence": 1.0, "low_confidence": False,
+                                "source": "humain", "confiance_modele": ct.get("confidence"),
+                                "categorie_modele": ct.get("category")}
+    run.alertes.append(f"Catégorie du texte choisie par l'utilisateur : « {answer} » "
+                       f"(le modèle proposait « {ct.get('category')} » avec une confiance de {ct.get('confidence', 0):.2f}).")
+    return True
+
+
 def uncertainty_reasons(final, run):
     """Low-confidence or out-of-scope results on which the agent must not conclude on its own."""
     out = []
@@ -341,6 +389,11 @@ def finalize(run, tracer, mode, use_llm_synthesis=True):
     if run.quarantine:
         txt = "Analyse réalisée sans LLM (contenu suspect) : résultat à faire vérifier par un humain. " + txt
     reasons = run.review_reasons + [u for u in uncertain if u not in run.review_reasons]
+    ct = run.res.get("classify_text") or {}
+    if final.get("categorie_texte") and ct.get("source") == "humain":
+        final["categorie_texte"] = {**final["categorie_texte"], "source": "humain",
+                                    "categorie_modele": ct.get("categorie_modele"),
+                                    "confiance_modele": ct.get("confiance_modele")}
     final["synthese"] = txt
     final["alertes"] = list(dict.fromkeys(final["alertes"] + alertes))
     final["meta"] = {**(final.get("meta") or {}), "synthese_source": src, "mode": mode,
@@ -348,6 +401,7 @@ def finalize(run, tracer, mode, use_llm_synthesis=True):
                      "motifs_revue": reasons, "appels_refuses": run.rejected,
                      "outils_appeles_par_llm": run.called_by_llm,
                      "outils_completes_par_orchestrateur": run.completed_by_orchestrator,
+                     "decisions_humaines": run.human_decisions,
                      "trace": tracer.summary()}
     return final
 
@@ -374,8 +428,12 @@ async def repair_schema(toolbox, run, errs, attempt):
     return tools or ["fuse_results"]
 
 
-async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=None, image_override=None, mode=None):
-    """Full workflow. Returns the final French JSON (dict) or an {error,...} dict."""
+async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=None, image_override=None, mode=None,
+                          ask_human=None):
+    """Full workflow. Returns the final French JSON (dict) or an {error,...} dict.
+    ask_human: optional async callback(question dict) -> chosen option value (or None). When given, the run
+    pauses to ask the user (1) whether to release a quarantined article and (2) which of the top-3 text
+    categories is right when the classifier is not confident. Without it, the cautious default applies."""
     mode = mode or cfg.get("mode", "multi")
     notes = []
     if mode in ("multi", "single"):
@@ -401,7 +459,11 @@ async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=No
             run.alertes.append("Texte de l'article absent : analyse du texte impossible.")
             run.res["classify_text"] = run.res["analyze_text"] = {"error": "invalid_input", "message": "article text is missing.", "retryable": False}
         hits = detect_injection(article.get("title"), article.get("text"))
-        if hits:
+        # no LLM in deterministic mode: nothing to release, so nothing to ask
+        if hits and mode != "deterministic" and await ask_release_quarantine(ask_human, run, hits):
+            run.alertes.append("Motif d'injection de prompt détecté, mais l'utilisateur a jugé l'article sûr : "
+                               "quarantaine levée, analyse normale.")
+        elif hits:
             # Quarantine: the deterministic tools cannot be steered by text, so the analysis still runs,
             # but no LLM sees anything from this article and a human must check the result.
             run.quarantine = True
@@ -411,9 +473,16 @@ async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=No
             mode = "deterministic"
         if mode == "single":
             await single_agent(toolbox, llm, run, cfg)
+            # the single agent runs all tools in one loop: ask afterwards, then redo coherence + fusion
+            if await ask_text_category(ask_human, toolbox, run):
+                run.llm_synthese = None      # written for the old category
+                for n in (["check_coherence"] if run.needs_coherence() else []) + ["fuse_results"]:
+                    await exec_tool(toolbox, run, n, None, "orchestrateur")
         else:
             if "classify_text" not in run.res:
                 await text_agent(toolbox, llm, run, cfg, mode)
+                # ask before the image and fusion agents, so they all work with the right category
+                await ask_text_category(ask_human, toolbox, run)
             if article.get("image_path"):
                 await image_agent(toolbox, llm, run, cfg, mode)
             else:

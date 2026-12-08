@@ -5,6 +5,7 @@ Examples
   python agent/client.py --article sanad_000006 --mode single   # single-agent fallback
   python agent/client.py --article sanad_000006 --mode deterministic   # no LLM
   python agent/client.py --text-file art.txt --title "..." --image photo.jpg
+  python agent/client.py --article sanad_000006 --interactive   # asks you when the agent is unsure
   python agent/client.py "free-form question"                   # legacy single loop
 """
 import argparse
@@ -109,6 +110,18 @@ async def run_legacy(prompt, cfg):
     return 0
 
 
+async def ask_in_terminal(question):
+    """Human in the loop on the command line: print the question, read the option number (stderr/stdin,
+    so stdout stays pure JSON). Empty input -> None (the agent keeps its cautious default)."""
+    opts = question["options"]
+    print("\n" + question["question"], file=sys.stderr)
+    for i, o in enumerate(opts, 1):
+        extra = f" ({o['confiance']:.0%})" if "confiance" in o else (f" : {o['detail']}" if o.get("detail") else "")
+        print(f"  {i}. {o['label']}{extra}" + ("  [défaut]" if o["value"] == question["default"] else ""), file=sys.stderr)
+    raw = (await asyncio.to_thread(input, "Votre choix (numéro, Entrée = défaut) : ")).strip()
+    return opts[int(raw) - 1]["value"] if raw.isdigit() and 1 <= int(raw) <= len(opts) else None
+
+
 async def run_article(args, cfg):
     tracer = Tracer(ROOT / cfg.get("trace_path", "eval/trace.jsonl"))
     llm = make_llm(cfg, tracer)
@@ -119,7 +132,8 @@ async def run_article(args, cfg):
     try:
         async with Session(cfg, tracer) as tb:
             res = await analyze_article(tb, llm, cfg, tracer, article_id=args.article, article=article,
-                                        image_override=args.image if args.article else None, mode=args.mode)
+                                        image_override=args.image if args.article else None, mode=args.mode,
+                                        ask_human=ask_in_terminal if args.interactive else None)
     except McpConnectionError as e:
         res = {"error": "mcp_connection_failed", "message": str(e), "retryable": True}
     out = json.dumps(res, ensure_ascii=False, indent=2)
@@ -137,6 +151,8 @@ def main():
     ap.add_argument("--image", help="local image path (overrides the article's image)")
     ap.add_argument("--mode", choices=["multi", "single", "deterministic"])
     ap.add_argument("--config"); ap.add_argument("--out")
+    ap.add_argument("--interactive", action="store_true",
+                    help="human in the loop: ask before releasing a quarantined article / on an uncertain category")
     a = ap.parse_args()
     cfg = load_cfg(a.config)
     if a.article or a.text_file:

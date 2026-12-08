@@ -49,3 +49,11 @@ prompts:
     Arguments that come from the article are supplied by the system. If there is no
     image, skip the image tools. Then write a French synthesis (2-3 sentences) using
     only tool values; if coherence is not "coherence_elevee", do not rely on the image.
+
+# Human in the loop (web UI, CLI --interactive): the run pauses to ask the user
+#  - whether to release an article quarantined for prompt injection
+#  - which of the top-3 text categories is right when the classifier is not confident
+# No answer within timeout_s -> cautious default (keep quarantine / category left uncertain).
+human_in_the_loop:
+  enabled: true
+  timeout_s: 300
