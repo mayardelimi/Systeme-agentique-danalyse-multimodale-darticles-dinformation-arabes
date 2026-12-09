@@ -100,6 +100,29 @@ class WebApiIntegration(unittest.TestCase):
             self.assertEqual(client.get(f"/api/history/{short_id}").status_code, 404)
             self.assertEqual(len(client.get("/api/history").json()["items"]), 3)
 
+    def test_one_text_box_with_instruction_is_split_in_the_backend(self):
+        ar_text = (
+            "أعلن البنك المركزي اليوم عن ارتفاع معدلات النمو الاقتصادي خلال الربع الأخير من العام الجاري "
+            "مع تحسن ملحوظ في مؤشرات الاستثمار والتجارة الخارجية وزيادة الاحتياطي النقدي."
+        )
+        with TestClient(app) as client:
+            plain = client.post("/api/analyze", data={"content": ar_text, "mode": "deterministic"})
+            framed = client.post("/api/analyze", data={"content": "Résume cet article.\n" + ar_text,
+                                                        "mode": "deterministic"})
+            self.assertEqual(framed.status_code, 200)
+            self.assertEqual(framed.json()["meta"]["consigne"]["texte"], "Résume cet article.")
+            for k in ("categorie_texte", "analyse_texte", "coherence"):
+                self.assertEqual(framed.json()[k], plain.json()[k])
+            # explicit field: nothing is detected
+            given = client.post("/api/analyze", data={"content": ar_text, "instruction": "Résume.",
+                                                       "mode": "deterministic"})
+            self.assertEqual(given.json()["meta"]["consigne"]["source"], "fournie")
+            # uncertain split and no human connected (interactive=false): 409, nothing guessed
+            unsure = client.post("/api/analyze", data={"content": "المقال التالي عن الاقتصاد.\n" + ar_text,
+                                                        "mode": "deterministic"})
+            self.assertEqual(unsure.status_code, 409)
+            self.assertEqual(unsure.json()["error"], "input_split_uncertain")
+
 
 if __name__ == "__main__":
     unittest.main()

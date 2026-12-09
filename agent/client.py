@@ -5,6 +5,7 @@ Examples
   python agent/client.py --article sanad_000006 --mode single   # single-agent fallback
   python agent/client.py --article sanad_000006 --mode deterministic   # no LLM
   python agent/client.py --text-file art.txt --title "..." --image photo.jpg
+  python agent/client.py --text-file art.txt --instruction "Est-ce que l'image correspond ?"
   python agent/client.py --article sanad_000006 --interactive   # asks you when the agent is unsure
   python agent/client.py "free-form question"                   # legacy single loop
 """
@@ -133,7 +134,9 @@ async def run_article(args, cfg):
         async with Session(cfg, tracer) as tb:
             res = await analyze_article(tb, llm, cfg, tracer, article_id=args.article, article=article,
                                         image_override=args.image if args.article else None, mode=args.mode,
-                                        ask_human=ask_in_terminal if args.interactive else None)
+                                        ask_human=ask_in_terminal if args.interactive else None,
+                                        instruction=args.instruction,
+                                        detect_instruction=bool(args.text_file) and args.instruction is None)
     except McpConnectionError as e:
         res = {"error": "mcp_connection_failed", "message": str(e), "retryable": True}
     out = json.dumps(res, ensure_ascii=False, indent=2)
@@ -151,6 +154,7 @@ def main():
     ap.add_argument("--image", help="local image path (overrides the article's image)")
     ap.add_argument("--mode", choices=["multi", "single", "deterministic"])
     ap.add_argument("--config"); ap.add_argument("--out")
+    ap.add_argument("--instruction", help="user instruction, kept apart from the article (else detected in --text-file)")
     ap.add_argument("--interactive", action="store_true",
                     help="human in the loop: ask before releasing a quarantined article / on an uncertain category")
     a = ap.parse_args()

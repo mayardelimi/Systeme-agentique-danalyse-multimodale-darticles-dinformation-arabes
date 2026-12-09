@@ -73,6 +73,10 @@ python eval/eval_coherence.py                      # alert precision/recall on t
 python eval/eval_agent.py --pairs-split test --modes multi single   # JSON-valid rate, tool-call rate, latency, tokens
 ```
 
+Mode comparison (deterministic / single / multi / multi_lean): `python eval/compare_modes.py --split test`
+(add `--with-instruction` to give every run a user instruction; `--offline` only checks the harness with test doubles).
+Report in `reports/mode_comparison/`.
+
 ## 5. MCP tools (server independent of the LLM)
 | Tool | Purpose |
 |---|---|

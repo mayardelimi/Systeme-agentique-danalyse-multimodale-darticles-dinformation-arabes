@@ -58,7 +58,7 @@ class HumanSession:
         self.id = uuid.uuid4().hex
         self.timeout = timeout
         self.events: asyncio.Queue = asyncio.Queue()
-        self.pending: Optional[tuple] = None          # (question dict, future)
+        self.pending: Optional[tuple] = None         
         self.task: Optional[asyncio.Task] = None
 
     async def ask_human(self, question: dict):
@@ -148,8 +148,12 @@ async def analyze(
     published_date: Optional[str] = Form(None),
     mode: Optional[str] = Form(None),
     interactive: bool = Form(False),
+    instruction: Optional[str] = Form(None),
     image: Optional[UploadFile] = File(None),
 ):
+    """`content` may hold an instruction before and/or after the article (one text box): the orchestrator
+    separates them and asks the user when unsure. API callers that already separated them send the article in
+    `content` and the instruction in `instruction` (then nothing is detected)."""
     title_clean = title.strip()
     content_clean = content.strip()
     has_image = image is not None and bool(image.filename)
@@ -201,7 +205,7 @@ async def analyze(
         ask = session.ask_human if interactive and hitl.get("enabled", True) else None
         _sessions[session.id] = session
         session.task = asyncio.create_task(
-            _run_analysis(session, tb, cfg, article, selected_mode, ask, content_clean, data, tmp_path))
+            _run_analysis(session, tb, cfg, article, selected_mode, ask, content_clean, data, tmp_path, instruction))
         tmp_path = None                      # the task owns the temporary image from now on
         return await session.next_event()
     finally:
@@ -216,15 +220,17 @@ def _unlink(path: Optional[Path]) -> None:
             pass
 
 
-async def _run_analysis(session, tb, cfg, article, mode, ask, text, image_bytes, tmp_path):
+async def _run_analysis(session, tb, cfg, article, mode, ask, text, image_bytes, tmp_path, instruction=None):
     try:
         tracer = Tracer(ROOT / cfg.get("trace_path", "eval/trace.jsonl"))
         llm = make_llm(cfg, tracer) if mode != "deterministic" else None
         async with _state["lock"]:
             tb.tracer = tracer
-            result = await analyze_article(tb, llm, cfg, tracer, article=article, mode=mode, ask_human=ask)
+            result = await analyze_article(tb, llm, cfg, tracer, article=article, mode=mode, ask_human=ask,
+                                           instruction=instruction, detect_instruction=instruction is None)
         if "error" in result:
-            await session.events.put({"status": "done", "http_status": 500, "result": result})
+            status = 409 if result["error"] == "input_split_uncertain" else 500
+            await session.events.put({"status": "done", "http_status": status, "result": result})
             return
         store: Optional[HistoryStore] = _state.get("history")
         if store is not None:

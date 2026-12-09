@@ -62,6 +62,18 @@ class Tracer:
                 return int(v or 0)
             except (TypeError, ValueError):
                 return 0
+        per_agent = {}
+        for e in llm:                  # tokens per agent per request (LiteLLM usage)
+            a = per_agent.setdefault(e.get("agent") or "?", {"appels": 0, "prompt_tokens": 0, "completion_tokens": 0,
+                                                           "total_tokens": 0, "cout_usd": 0.0, "latence_ms": 0.0})
+            p, c = _to_int(e.get("prompt_tokens")), _to_int(e.get("completion_tokens"))
+            a["appels"] += 1
+            a["prompt_tokens"] += p
+            a["completion_tokens"] += c
+            a["total_tokens"] += p + c
+            a["latence_ms"] = round(a["latence_ms"] + e.get("latency_ms", 0), 1)
+            if isinstance(e.get("cost_usd"), (int, float)):
+                a["cout_usd"] = round(a["cout_usd"] + e["cost_usd"], 8)
         per_tool = {}
         for e in tools:
             per_tool[e.get("tool")] = round(per_tool.get(e.get("tool"), 0) + e["latency_ms"], 1)
@@ -71,5 +83,6 @@ class Tracer:
                 "tokens": sum(_to_int(e.get("prompt_tokens")) + _to_int(e.get("completion_tokens")) for e in llm),
                 "cout_usd": round(sum(e["cost_usd"] for e in llm if isinstance(e.get("cost_usd"), (int, float))), 6),
                 "appels_llm_sans_prix": sum(1 for e in llm if not isinstance(e.get("cost_usd"), (int, float))),
+                "tokens_par_agent": per_agent,
                 "latence_par_outil_ms": per_tool,
                 "outils": [e.get("tool") for e in tools]}
