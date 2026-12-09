@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29T00:30:31",
+  "thresholds": {
+    "lo": null,
+    "hi": 0.2399,
+    "score_mode": "raw"
+  },
+  "n_pairs": 147,
+  "visual_accuracy": 0.6785714285714286,
+  "oracle": {
+    "counts": {
+      "coherent": {
+        "indéterminée": 35,
+        "élevée": 28
+      },
+      "incoherent": {
+        "faible": 42
+      },
+      "generic": {
+        "indéterminée": 42
+      }
+    },
+    "elevee_precision": 1.0,
+    "elevee_rappel": 0.4444444444444444,
+    "alerte_precision": 1.0,
+    "alerte_rappel": 1.0,
+    "fausses_alertes_coherentes": 0.0,
+    "generic_indeterminee": 1.0
+  },
+  "e2e": {
+    "counts": {
+      "coherent": {
+        "indéterminée": 27,
+        "élevée": 27,
+        "faible": 9
+      },
+      "incoherent": {
+        "faible": 36,
+        "indéterminée": 6
+      },
+      "generic": {
+        "faible": 16,
+        "indéterminée": 26
+      }
+    },
+    "elevee_precision": 1.0,
+    "elevee_rappel": 0.42857142857142855,
+    "alerte_precision": 0.5901639344262295,
+    "alerte_rappel": 0.8571428571428571,
+    "fausses_alertes_coherentes": 0.14285714285714285,
+    "generic_indeterminee": 0.6190476190476191
+  }
+}

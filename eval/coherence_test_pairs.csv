@@ -1,0 +1,148 @@
+﻿image_file,image_gold,visual_pred,title,title_category,pair_type,score,oracle,e2e,e2e_rule
+sports_6.jpg,sports,sports,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,coherent,1.8651,élevée,élevée,table_compatible_and_clip_high
+sports_6.jpg,sports,sports,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,coherent,1.0752,indéterminée,indéterminée,intermediate
+sports_6.jpg,sports,sports,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,coherent,1.895,élevée,élevée,table_compatible_and_clip_high
+sports_6.jpg,sports,sports,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,incoherent,-0.1838,faible,faible,table_incompatible
+sports_6.jpg,sports,sports,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,incoherent,0.5369,faible,faible,table_incompatible
+sports_7.jpg,sports,sports,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,coherent,2.774,élevée,élevée,table_compatible_and_clip_high
+sports_7.jpg,sports,sports,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,coherent,2.7418,élevée,élevée,table_compatible_and_clip_high
+sports_7.jpg,sports,sports,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,coherent,2.2237,élevée,élevée,table_compatible_and_clip_high
+sports_7.jpg,sports,sports,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,incoherent,-0.1977,faible,faible,table_incompatible
+sports_7.jpg,sports,sports,تلاوة القرآن الكريم في مسابقة دولية,religion,incoherent,0.7939,faible,faible,table_incompatible
+sports_8.jpg,sports,sports,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,coherent,2.9163,élevée,élevée,table_compatible_and_clip_high
+sports_8.jpg,sports,sports,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,coherent,2.6354,élevée,élevée,table_compatible_and_clip_high
+sports_8.jpg,sports,sports,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,coherent,2.2925,élevée,élevée,table_compatible_and_clip_high
+sports_8.jpg,sports,sports,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,incoherent,0.816,faible,faible,table_incompatible
+sports_8.jpg,sports,sports,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,incoherent,0.2756,faible,faible,table_incompatible
+finance_6.jpg,finance,finance,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,coherent,2.1457,élevée,élevée,table_compatible_and_clip_high
+finance_6.jpg,finance,finance,شركة أرامكو تعلن أرباحا قياسية في الربع الثالث,finance,coherent,2.4754,élevée,élevée,table_compatible_and_clip_high
+finance_6.jpg,finance,finance,الحكومة تطلق خطة لخفض العجز في الميزانية,finance,coherent,2.2271,élevée,élevée,table_compatible_and_clip_high
+finance_6.jpg,finance,finance,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,incoherent,0.43,faible,faible,table_incompatible
+finance_6.jpg,finance,finance,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,incoherent,1.0596,faible,faible,table_incompatible
+finance_7.jpg,finance,finance,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,coherent,1.8501,élevée,élevée,table_compatible_and_clip_high
+finance_7.jpg,finance,finance,شركة أرامكو تعلن أرباحا قياسية في الربع الثالث,finance,coherent,2.3342,élevée,élevée,table_compatible_and_clip_high
+finance_7.jpg,finance,finance,الحكومة تطلق خطة لخفض العجز في الميزانية,finance,coherent,2.047,élevée,élevée,table_compatible_and_clip_high
+finance_7.jpg,finance,finance,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,incoherent,0.5498,faible,faible,table_incompatible
+finance_7.jpg,finance,finance,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,incoherent,0.0218,faible,faible,table_incompatible
+finance_8.jpg,finance,finance,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,coherent,1.9506,élevée,élevée,table_compatible_and_clip_high
+finance_8.jpg,finance,finance,شركة أرامكو تعلن أرباحا قياسية في الربع الثالث,finance,coherent,1.8287,élevée,élevée,table_compatible_and_clip_high
+finance_8.jpg,finance,finance,الحكومة تطلق خطة لخفض العجز في الميزانية,finance,coherent,1.719,élevée,élevée,table_compatible_and_clip_high
+finance_8.jpg,finance,finance,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,incoherent,0.0311,faible,faible,table_incompatible
+finance_8.jpg,finance,finance,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,incoherent,-0.1393,faible,faible,table_incompatible
+politics_6.jpg,politics,politics,الحكومة تعلن تشكيلة وزارية جديدة,politics,coherent,1.1502,indéterminée,indéterminée,intermediate
+politics_6.jpg,politics,politics,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,coherent,1.7346,élevée,élevée,table_compatible_and_clip_high
+politics_6.jpg,politics,politics,تظاهرات في العاصمة للمطالبة بإصلاحات سياسية,politics,coherent,-0.03,faible,faible,clip_below_low_threshold
+politics_6.jpg,politics,politics,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,incoherent,0.2573,faible,faible,table_incompatible
+politics_6.jpg,politics,politics,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,incoherent,0.6529,faible,faible,table_incompatible
+politics_7.jpg,politics,politics,الحكومة تعلن تشكيلة وزارية جديدة,politics,coherent,1.762,élevée,élevée,table_compatible_and_clip_high
+politics_7.jpg,politics,politics,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,coherent,2.2671,élevée,élevée,table_compatible_and_clip_high
+politics_7.jpg,politics,politics,تظاهرات في العاصمة للمطالبة بإصلاحات سياسية,politics,coherent,0.9644,indéterminée,indéterminée,intermediate
+politics_7.jpg,politics,politics,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,incoherent,0.8851,faible,faible,table_incompatible
+politics_7.jpg,politics,politics,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,incoherent,2.9577,faible,faible,table_incompatible
+politics_8.jpg,politics,politics,الحكومة تعلن تشكيلة وزارية جديدة,politics,coherent,1.2826,indéterminée,indéterminée,intermediate
+politics_8.jpg,politics,politics,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,coherent,1.763,élevée,élevée,table_compatible_and_clip_high
+politics_8.jpg,politics,politics,تظاهرات في العاصمة للمطالبة بإصلاحات سياسية,politics,coherent,0.0714,faible,faible,clip_below_low_threshold
+politics_8.jpg,politics,politics,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,incoherent,0.6922,faible,faible,table_incompatible
+politics_8.jpg,politics,politics,تلاوة القرآن الكريم في مسابقة دولية,religion,incoherent,0.0683,faible,faible,table_incompatible
+religion_5.jpg,religion,religion,المسلمون يحتفلون بعيد الأضحى المبارك,religion,coherent,1.9024,élevée,élevée,table_compatible_and_clip_high
+religion_5.jpg,religion,religion,تلاوة القرآن الكريم في مسابقة دولية,religion,coherent,1.283,indéterminée,indéterminée,intermediate
+religion_5.jpg,religion,religion,ليلة القدر في العشر الأواخر من رمضان,religion,coherent,1.1814,indéterminée,indéterminée,intermediate
+religion_5.jpg,religion,religion,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,incoherent,-0.358,faible,faible,table_incompatible
+religion_5.jpg,religion,religion,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,incoherent,0.0403,faible,faible,table_incompatible
+religion_6.jpg,religion,religion,المسلمون يحتفلون بعيد الأضحى المبارك,religion,coherent,2.2909,élevée,élevée,table_compatible_and_clip_high
+religion_6.jpg,religion,religion,تلاوة القرآن الكريم في مسابقة دولية,religion,coherent,2.1388,élevée,élevée,table_compatible_and_clip_high
+religion_6.jpg,religion,religion,ليلة القدر في العشر الأواخر من رمضان,religion,coherent,1.9991,élevée,élevée,table_compatible_and_clip_high
+religion_6.jpg,religion,religion,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,incoherent,-0.1011,faible,faible,table_incompatible
+religion_6.jpg,religion,religion,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,incoherent,0.0956,faible,faible,table_incompatible
+religion_8.jpg,religion,religion,المسلمون يحتفلون بعيد الأضحى المبارك,religion,coherent,1.1255,indéterminée,indéterminée,intermediate
+religion_8.jpg,religion,religion,تلاوة القرآن الكريم في مسابقة دولية,religion,coherent,1.3731,élevée,élevée,table_compatible_and_clip_high
+religion_8.jpg,religion,religion,ليلة القدر في العشر الأواخر من رمضان,religion,coherent,0.4867,indéterminée,indéterminée,intermediate
+religion_8.jpg,religion,religion,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,incoherent,-0.4733,faible,faible,table_incompatible
+religion_8.jpg,religion,religion,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,incoherent,-1.5262,faible,faible,table_incompatible
+culture_5.jpg,culture,culture,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,coherent,1.3292,élevée,élevée,table_compatible_and_clip_high
+culture_5.jpg,culture,culture,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,coherent,1.9935,élevée,élevée,table_compatible_and_clip_high
+culture_5.jpg,culture,culture,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,coherent,-0.3227,faible,faible,clip_below_low_threshold
+culture_5.jpg,culture,culture,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,incoherent,-0.1177,faible,faible,table_incompatible
+culture_5.jpg,culture,culture,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,incoherent,0.1868,faible,faible,table_incompatible
+culture_7.jpg,culture,culture,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,coherent,2.1526,élevée,élevée,table_compatible_and_clip_high
+culture_7.jpg,culture,culture,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,coherent,1.5755,élevée,élevée,table_compatible_and_clip_high
+culture_7.jpg,culture,culture,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,coherent,0.9488,indéterminée,indéterminée,intermediate
+culture_7.jpg,culture,culture,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,incoherent,1.2417,faible,faible,table_incompatible
+culture_7.jpg,culture,culture,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,incoherent,0.6074,faible,faible,table_incompatible
+culture_8.jpg,culture,culture,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,coherent,2.2376,élevée,élevée,table_compatible_and_clip_high
+culture_8.jpg,culture,culture,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,coherent,2.2227,élevée,élevée,table_compatible_and_clip_high
+culture_8.jpg,culture,culture,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,coherent,1.0195,indéterminée,indéterminée,intermediate
+culture_8.jpg,culture,culture,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,incoherent,1.336,faible,faible,table_incompatible
+culture_8.jpg,culture,culture,شركة أرامكو تعلن أرباحا قياسية في الربع الثالث,finance,incoherent,1.9703,faible,faible,table_incompatible
+tech_6.jpg,tech,tech,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,coherent,1.001,indéterminée,indéterminée,intermediate
+tech_6.jpg,tech,tech,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,coherent,0.8906,indéterminée,indéterminée,intermediate
+tech_6.jpg,tech,tech,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,coherent,0.6078,indéterminée,indéterminée,intermediate
+tech_6.jpg,tech,tech,ليلة القدر في العشر الأواخر من رمضان,religion,incoherent,-0.0961,faible,faible,table_incompatible
+tech_6.jpg,tech,tech,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,incoherent,-0.6233,faible,faible,table_incompatible
+tech_7.jpg,tech,tech,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,coherent,0.2353,faible,faible,clip_below_low_threshold
+tech_7.jpg,tech,tech,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,coherent,0.6263,indéterminée,indéterminée,intermediate
+tech_7.jpg,tech,tech,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,coherent,0.5614,indéterminée,indéterminée,intermediate
+tech_7.jpg,tech,tech,المسلمون يحتفلون بعيد الأضحى المبارك,religion,incoherent,-0.9194,faible,faible,table_incompatible
+tech_7.jpg,tech,tech,الحكومة تعلن تشكيلة وزارية جديدة,politics,incoherent,-0.3298,faible,faible,table_incompatible
+tech_8.jpg,tech,tech,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,coherent,-0.2485,faible,faible,clip_below_low_threshold
+tech_8.jpg,tech,tech,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,coherent,0.4142,indéterminée,indéterminée,intermediate
+tech_8.jpg,tech,tech,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,coherent,0.0813,faible,faible,clip_below_low_threshold
+tech_8.jpg,tech,tech,ليلة القدر في العشر الأواخر من رمضان,religion,incoherent,-0.3305,faible,faible,table_incompatible
+tech_8.jpg,tech,tech,الحكومة تعلن تشكيلة وزارية جديدة,politics,incoherent,-0.5109,faible,faible,table_incompatible
+generic_portrait_6.jpg,generic,generic,الحكومة تعلن تشكيلة وزارية جديدة,politics,generic,-1.2011,indéterminée,indéterminée,generic_image
+generic_portrait_6.jpg,generic,generic,المسلمون يحتفلون بعيد الأضحى المبارك,religion,generic,-1.6582,indéterminée,indéterminée,generic_image
+generic_portrait_6.jpg,generic,generic,تظاهرات في العاصمة للمطالبة بإصلاحات سياسية,politics,generic,-1.8873,indéterminée,indéterminée,generic_image
+generic_portrait_6.jpg,generic,generic,ليلة القدر في العشر الأواخر من رمضان,religion,generic,-1.6134,indéterminée,indéterminée,generic_image
+generic_portrait_6.jpg,generic,generic,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,generic,-1.9226,indéterminée,indéterminée,generic_image
+generic_portrait_6.jpg,generic,generic,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,generic,-0.5217,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,generic,-2.6076,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,generic,-0.0838,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,generic,-0.5854,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,generic,-1.6971,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,generic,-0.2317,indéterminée,indéterminée,generic_image
+generic_portrait_7.jpg,generic,generic,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,generic,-2.3854,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,generic,-0.9027,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,generic,-0.102,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,generic,-0.5143,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,generic,-0.2153,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,generic,-0.7849,indéterminée,indéterminée,generic_image
+generic_portrait_8.jpg,generic,generic,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,generic,-1.5527,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,generic,0.6964,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,فوز تاريخي لمنتخب السعودية على الأرجنتين,sports,generic,0.0604,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,generic,1.3637,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,generic,0.639,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,شركة ناشئة تبتكر بطارية تشحن في دقائق,tech,generic,1.7691,indéterminée,indéterminée,generic_image
+generic_logo_5.jpg,generic,generic,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,generic,0.5991,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,نادي الأهلي يعلن التعاقد مع مدرب جديد,sports,generic,0.9774,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,generic,0.8085,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,generic,-0.0397,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,generic,0.1152,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,generic,0.0817,indéterminée,indéterminée,generic_image
+generic_logo_6.jpg,generic,generic,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,generic,-2.0319,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,generic,-0.14,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,شركة أرامكو تعلن أرباحا قياسية في الربع الثالث,finance,generic,-2.2164,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,generic,-1.5766,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,معرض الكتاب الدولي يستقطب آلاف الزوار,culture,generic,-0.1731,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,generic,-0.4952,indéterminée,indéterminée,generic_image
+generic_archive_5.jpg,generic,generic,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,generic,-1.2514,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,تلاوة القرآن الكريم في مسابقة دولية,religion,generic,-1.2037,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,generic,-2.4097,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,صندوق النقد الدولي يتوقع تحسن النمو في المنطقة العربية,finance,generic,-2.6996,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,تطبيق جديد لتعلم اللغات يحقق ملايين التحميلات,tech,generic,-1.0624,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,مؤتمر التقنية يستعرض أحدث الابتكارات الرقمية,tech,generic,-0.9826,indéterminée,indéterminée,generic_image
+generic_archive_6.jpg,generic,generic,تظاهرات في العاصمة للمطالبة بإصلاحات سياسية,politics,generic,-1.9056,indéterminée,indéterminée,generic_image
+medical_20.jpg,medical,medical,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,coherent,0.4944,indéterminée,indéterminée,intermediate
+medical_20.jpg,medical,medical,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,coherent,1.4939,élevée,élevée,table_compatible_and_clip_high
+medical_20.jpg,medical,medical,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,coherent,1.0653,indéterminée,indéterminée,intermediate
+medical_20.jpg,medical,medical,الحكومة تعلن تشكيلة وزارية جديدة,politics,incoherent,0.7017,faible,faible,table_incompatible
+medical_20.jpg,medical,medical,اليونسكو تدرج موقعا أثريا في قائمة التراث العالمي,culture,incoherent,-0.8761,faible,faible,table_incompatible
+medical_22.jpg,medical,medical,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,coherent,1.4941,élevée,élevée,table_compatible_and_clip_high
+medical_22.jpg,medical,medical,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,coherent,1.0005,indéterminée,indéterminée,intermediate
+medical_22.jpg,medical,medical,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,coherent,0.9454,indéterminée,indéterminée,intermediate
+medical_22.jpg,medical,medical,زعماء الدول يوقعون اتفاقية تعاون مشتركة,politics,incoherent,-0.3657,faible,faible,table_incompatible
+medical_22.jpg,medical,medical,فرقة مسرحية تقدم عرضا جديدا في مهرجان قرطاج,culture,incoherent,0.1976,faible,faible,table_incompatible
+medical_9.jpg,medical,medical,أطباء ينصحون بالفحص المبكر للكشف عن سرطان الثدي,medical,coherent,1.762,élevée,élevée,table_compatible_and_clip_high
+medical_9.jpg,medical,medical,ارتفاع حالات الإصابة بالحساسية الموسمية,medical,coherent,1.1185,indéterminée,indéterminée,intermediate
+medical_9.jpg,medical,medical,نجاح عملية جراحية دقيقة لزراعة الكلى,medical,coherent,1.8317,élevée,élevée,table_compatible_and_clip_high
+medical_9.jpg,medical,medical,ليلة القدر في العشر الأواخر من رمضان,religion,incoherent,0.5917,faible,faible,table_incompatible
+medical_9.jpg,medical,medical,انطلاق بطولة العالم لألعاب القوى بمشاركة عربية واسعة,sports,incoherent,0.9651,faible,faible,table_incompatible

@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import joblib
+import mcp
 
 MODEL_PATH = Path(os.environ.get(
     "CLASSIFIER_PATH",

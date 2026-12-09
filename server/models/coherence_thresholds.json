@@ -1,0 +1,15 @@
+{
+  "lo": 0.4032,
+  "hi": 1.3165,
+  "score_mode": "z",
+  "n_dev_pairs": 256,
+  "auc": {
+    "raw": 0.888,
+    "z": 0.899
+  },
+  "targets": {
+    "precision_hi": 0.95,
+    "precision_lo": 0.8
+  },
+  "date": "2026-12-03"
+}

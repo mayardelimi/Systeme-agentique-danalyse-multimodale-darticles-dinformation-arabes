@@ -1,62 +1,63 @@
-"""MCP tools: analyze_image, classify_image (local models only, no LLM)."""
-from tools import vision
-from tools.common import safe_tool
+from image.analyze import analyze
+from image.coherence import check
+from image.validate import ImageError
 
 
-def classify_image_impl(image_path: str) -> dict:
-    img = vision.load_image(image_path)
-    out = vision.classify_visual(img)
-    from tools.common import load_config
-    low = out["confiance"] < float(load_config("coherence").get("min_image_confidence", 0.4))
-    out.update({"faible_confiance": low, "modele": vision.model_names()["image"],
-                "methode": "zero-shot CLIP (prompts par catégorie)"})
-    return out
+def _error(e: Exception) -> dict:
+    if isinstance(e, ImageError):
+        return {"error": e.code, "message": e.message, "retryable": e.retryable}
+    return {"error": "model_unavailable",
+            "message": f"image analysis failed ({type(e).__name__}).", "retryable": False}
 
 
-def analyze_image_impl(image_path: str, with_caption: bool = True) -> dict:
-    img = vision.load_image(image_path)
-    out = vision.classify_visual(img)
-    from tools.common import load_config
-    out["faible_confiance"] = out["confiance"] < float(load_config("coherence").get("min_image_confidence", 0.4))
-    warnings = []
-    out.update({"description": None, "description_langue": None, "modele_categorie": vision.model_names()["image"],
-                "modele_description": None})
-    if with_caption:
-        cap, w = vision.caption_image(img)
-        if cap:
-            out.update({"description": cap, "description_langue": "en",
-                        "modele_description": vision.model_names()["legende"]})
-        if w:
-            warnings.append(w)
-    else:
-        warnings.append("caption_skipped: with_caption=false.")
-    if out["generique"]:
-        warnings.append("generic_image: portrait/logo/archive-like image; topic cannot be inferred reliably.")
-    if out["faible_confiance"]:
-        warnings.append("low_image_confidence: visual category is uncertain.")
-    out["warnings"] = warnings
-    return out
+def warmup():
+    """Charge CLIP en arrière-plan : le premier appel d'outil ne paie plus le chargement
+    (sinon la première latence fausse les mesures). N'écrit jamais sur stdout."""
+    import threading
+
+    def _run():
+        try:
+            from image import clip_engine, describe
+            clip_engine._prompt_matrix()
+            describe._concept_matrix()
+        except Exception:
+            pass  # le chargement paresseux reprendra à la première requête
+
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def register(mcp):
     @mcp.tool()
-    @safe_tool
-    def analyze_image(image_path: str, with_caption: bool = True) -> dict:
-        """Analyze the image of an article with local models. Returns an automatic
-        English caption ('description', null if captioning is off or failed), the
-        visual category ('categorie_visuelle': sports|politics|finance|tech|medical|
-        religion|culture|generic), its 'confiance' (0-1, softmax over categories),
-        'top3', and 'generique' (true for portraits/logos/archive photos).
-        image_path must be the local path returned by get_article (never a URL).
-        Use for the image modality; do NOT use it to judge the text. On failure returns
-        {error, message, retryable}: if error is image_not_found/unsupported_image_format,
-        report the image as unusable and do not invent a description."""
-        return analyze_image_impl(image_path, with_caption)
+    def analyze_image(image_path: str) -> dict:
+        """Describe what a news photo shows and give its visual category
+        (culture, finance, medical, politics, religion, sports, tech) or
+        'generic' for portraits, logos, archive photos and documents.
+        Pass the image_path returned by get_article. Do not call it for text,
+        and do not call it when image_path is null. Returns visual_category,
+        confidence, top3, is_generic, description_fr, description_ar.
+        If low_confidence is true, say so and report top3. On error returns
+        {error, message, retryable}; never invent image fields."""
+        try:
+            return analyze(image_path)
+        except Exception as e:
+            return _error(e)
 
     @mcp.tool()
-    @safe_tool
-    def classify_image(image_path: str) -> dict:
-        """Lightweight image classification only (no caption, faster): zero-shot CLIP
-        visual category with confidence and top3. Same categories and error contract
-        as analyze_image. Prefer analyze_image when a description is also needed."""
-        return classify_image_impl(image_path)
+    def check_coherence(text_category: str, visual_category: str,
+                        summary_or_title: str, image_path: str,
+                        visual_confidence: float | None = None) -> dict:
+        """Decide whether an article's text and its image match. Call it ONLY
+        after classify_text (text_category) and analyze_image (visual_category),
+        and only when the article has an image. Pass the Arabic title or summary
+        as summary_or_title. Also pass visual_confidence = the confidence returned by
+        analyze_image (if it was below 0.5, an incompatible category gives
+        'indéterminée' instead of 'faible'). Returns coherence ('élevée', 'faible' or
+        'indéterminée'), alert (true when 'faible'), clip_score, table_compatible
+        and the rule that decided. If alert is true, warn the user that text and
+        image diverge instead of writing a reassuring summary. If
+        thresholds.calibrated is false, mention that thresholds are provisional.
+        Never change the returned values."""
+        try:
+            return check(text_category, visual_category, summary_or_title, image_path, visual_confidence)
+        except Exception as e:
+            return _error(e)

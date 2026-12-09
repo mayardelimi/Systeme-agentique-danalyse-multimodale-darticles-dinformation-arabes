@@ -1,0 +1,12 @@
+ README.md                        |  5 [32m+[m[31m--[m
+ agent/agent.py                   | 20 [32m+++++++++[m[31m---[m
+ agent/config.yaml                | 11 [32m++++[m[31m---[m
+ docs/ARCHITECTURE.md             |  7 [32m++[m[31m--[m
+ eval/eval_agent.py               |  2 [32m+[m[31m-[m
+ server/tools/tools_coherence.py  | 70 [32m+++++++++++++++++++++++++++++++++++++[m[31m---[m
+ tests/support.py                 |  5 [32m+[m[31m--[m
+ tests/test_agent.py              |  2 [32m++[m
+ tests/test_coherence.py          | 23 [32m+++++++++++++[m
+ tests/test_mcp_client_and_e2e.py |  2 [32m+[m[31m-[m
+ tests/test_mcp_integration.py    |  4 [32m++[m[31m-[m
+ 11 files changed, 128 insertions(+), 23 deletions(-)
