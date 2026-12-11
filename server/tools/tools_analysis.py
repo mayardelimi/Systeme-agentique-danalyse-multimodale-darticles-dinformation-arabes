@@ -23,7 +23,17 @@ MAX_SENTENCES = 60        # cap for TextRank (latency)
 MAX_NER_TOKENS = 1500     # cap for NER (latency)
 NER_CHUNK = 100           # tokens per NER call (BERT max length safety)
 
-_AR_WORD = re.compile(r"[ء-ي]+")  # letters only: diacritics excluded
+# A word = Arabic letters PLUS the marks that can sit inside it (tashkeel U+064B-U+065F,
+# dagger alef U+0670, tatweel U+0640) and alef wasla U+0671. The old pattern "[ء-ي]+"
+# stopped at the first diacritic, so a vocalized article such as "الصَّحِيحِ" was cut
+# into fragments ("الص", "الت", ...) that came out as keywords.
+_AR_WORD = re.compile(r"[\u0621-\u065F\u0670\u0671]+")
+_MARKS = re.compile(r"[\u0640\u064B-\u065F\u0670]")   # tatweel + tashkeel
+
+
+def _strip_marks(w: str) -> str:
+    """Display form: drop tashkeel and tatweel but keep hamza, ة and ى as written."""
+    return _MARKS.sub("", w)
 
 _RAW_STOP = """
 في من على الى إلى عن أن ان إن هذا هذه ذلك تلك التي الذي الذين اللذان كان كانت
@@ -84,7 +94,7 @@ def _sentences(text: str):
 def _keywords(text: str, k: int):
     counts, surface = Counter(), {}
     for w in _AR_WORD.findall(text):
-        w = w.replace("ـ", "")
+        w = _strip_marks(w)
         n = _norm_word(w)
         if len(n) < 3 or _is_stop(n):
             continue

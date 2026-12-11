@@ -1,9 +1,0 @@
-﻿phase,experiment,dataset,n,metric,value,notes
-Phase 1 (SANAD),SANAD held-out test classification,SANAD,1000,macro_f1,0.989,"Trained on train split only (39,676)"
-Phase 2 (Text),AMINA external generalization (all mapped test),AMINA,2063,macro_f1,0.5553,acc=0.6554 across 8 newspapers
-Phase 2 (Agentic),MUNIChus E2E multi-mode (Groq),MUNIChus,20,json_valid_rate,1.0,5/20 hit Groq 8K TPM at synthesis; fallback succeeded
-Phase 2 (Agentic),AMINA E2E multi-mode (Groq),AMINA,16,json_valid_rate,0.5,8/16 hit pre-Phase4 RateLimitError in tool_loop
-Phase 3 (Calibration),Provisional thresholds (0.18/0.27) on TEST,MUNIChus,70,contra_f1 / coh_f1,0.6567 / 0.0000,original_unverified + constructed_mismatch
-Phase 3 (Calibration),Candidate band (0.20/0.24) on TEST,MUNIChus,70,contra_f1 / coh_f1,0.6765 / 0.3256,Not applied to production; awaits human labels
-Phase 4 (Workflow),Failure & security scenarios (post-fix),Synthetic+MCP,12,pass_rate,1.0,12/12 passed; 52/53 unit+MCP tests passed
-Phase 5 (Frontend),FastAPI + Playwright E2E on AR00611,MUNIChus,1,e2e_pass,1.0,All 5 dashboard sections + structured JSON verified

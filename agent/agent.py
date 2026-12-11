@@ -1,6 +1,7 @@
 import json
 
 from agent.guards import detect_injection, guard_synthesis, injection_excerpts
+from agent.text_clean import clean_article
 from agent.llm import MissingApiKey, check_api_key
 
 
@@ -450,7 +451,9 @@ async def analyze_article(toolbox, llm, cfg, tracer, article_id=None, article=No
             if not _ok(article):
                 return {"error": article.get("error", "get_article_failed"), "message": article.get("message"),
                         "retryable": article.get("retryable", False), "article_id": article_id}
-        article = dict(article)
+        # strip tashkeel + tatweel ONCE, up front: every tool, the injection guard and the
+        # LLM agents then read the same cleaned title and text
+        article = clean_article(article)
         if image_override is not None:
             article["image_path"] = image_override or None
         run = Run(article, cfg)

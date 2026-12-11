@@ -1,9 +1,0 @@
-flowchart LR
-    UI["Web UI (Dark Mode RTL)\nindex.html + app.js"] -->|"POST /api/analyze"| API["FastAPI Backend (web/app.py)"]
-    API -->|"analyze_article()"| ORCH["Orchestrator (agent/agent.py)\nGuards + Pydantic Schema"]
-    ORCH -->|"Text Agent (Groq)"| MCP["MCP Server (stdio, FastMCP/MCPServer)"]
-    ORCH -->|"Image Agent (Groq)"| MCP
-    ORCH -->|"Fusion Agent (Groq)"| MCP
-    MCP --> T1["SANAD TF-IDF + SVC\nKeywords + TextRank"]
-    MCP --> T2["BLIP Captioning +\nCLIP Zero-Shot & Similarity"]
-    MCP --> T3["Coherence Table +\nThresholds + Fuse Results"]
