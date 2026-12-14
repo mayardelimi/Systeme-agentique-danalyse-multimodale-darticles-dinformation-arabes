@@ -73,24 +73,6 @@ def load_txt(root: Path):
     return rows
 
 
-def load_zip(zip_path: Path):
-    import zipfile
-    rows = []
-    with zipfile.ZipFile(zip_path) as zf:
-        for name in sorted(zf.namelist()):
-            if not name.lower().endswith(".txt"):
-                continue
-            parts = [p.lower() for p in Path(name).parts[:-1]]
-            label = next((FOLDER_TO_LABEL[p] for p in parts if p in FOLDER_TO_LABEL), None)
-            if label is None:
-                continue
-            source = next((p for p in parts if p in SOURCES), "unknown")
-            text = zf.read(name).decode("utf-8", errors="ignore").strip()
-            rows.append({"source": source, "label": label, "text_raw": text,
-                         "title": None, "date": None})
-    return rows
-
-
 def load_csv(root: Path):
     """Fallback for CSV copies: needs a text column and a category column."""
     rows = []
@@ -155,7 +137,7 @@ def main():
         root = Path(kagglehub.dataset_download("haithemhermessi/sanad-dataset"))
     print("SANAD root:", root)
 
-    rows = load_zip(root) if root.is_file() and root.suffix.lower() == ".zip" else (load_txt(root) or load_csv(root))
+    rows = load_txt(root) or load_csv(root)
     if not rows:
         tree = sorted({str(p.relative_to(root)) for p in root.rglob("*") if p.is_dir()})[:30]
         raise SystemExit(f"No articles found. Folders seen: {tree}\n"

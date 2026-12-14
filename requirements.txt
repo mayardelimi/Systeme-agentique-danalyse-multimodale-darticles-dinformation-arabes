@@ -1,26 +1,18 @@
-# Cleaned from a polluted `pip freeze` (ROS 2 / rqt / CUDA packages removed).
-# Only what this project imports is listed. Pins of the original are kept for retained packages.
-# --- MCP + agent ---
-mcp==1.30.0
-litellm==1.109.1
-python-dotenv==1.2.3
-PyYAML==6.0.3
-pydantic==2.13.5            # final JSON schema validation (agent/schema.py)
-# --- Arabic text pipeline (unchanged) ---
-camel_tools==1.6.0
-camel-kenlm==2026.2.7
-scikit-learn==1.9.1
-joblib==1.6.0
-numpy==2.4.6
-pandas==3.0.5               # notebook / builders
-tqdm==4.70.1
-matplotlib==3.11.2          # eval plots
-kagglehub==1.0.3            # builders/build_corpus.py (SANAD download)
-# --- Image pipeline (NEW) ---
-pillow==12.3.0              # image decoding / validation
-torch==2.15.0               # CPU is enough; CUDA used automatically if present
-transformers==5.22.2        # BLIP captioning
-sentence-transformers>=3.0  # CLIP (clip-ViT-B-32 + multilingual text tower). Compatibility with transformers==5.x NOT verified here
-# --- Tests ---
-pytest==9.2.0
-pytest-asyncio==1.4.1
+mcp>=1.0,<2
+litellm
+pydantic>=2
+pyyaml
+python-dotenv
+numpy
+scikit-learn
+joblib
+pandas
+matplotlib
+camel-tools
+sentence-transformers
+torch
+pillow
+opencv-python-headless>=4.10,<5
+pytest
+requests
+huggingface_hub

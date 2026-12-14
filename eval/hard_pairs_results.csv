@@ -1,0 +1,42 @@
+﻿id;image_file;title_fr;title_category;kind;human_label;score;A;B;C
+1;politics_6.jpg;Le gouvernement annonce un nouveau cabinet;politics;meme_cat;c;1.1502;indéterminée;indéterminée;indéterminée
+2;tech_2.jpg;La Bourse de Riyad clôture en hausse, portée par les banques;finance;voisines;i;-0.771;indéterminée;faible;faible
+3;finance_7.jpg;L'intelligence artificielle change l'avenir des métiers;tech;voisines;i;0.3976;indéterminée;faible;faible
+4;religion_5.jpg;Grand concert à l'Opéra;culture;voisines;i;0.4038;indéterminée;indéterminée;indéterminée
+5;finance_7.jpg;Le président reçoit une délégation parlementaire au palais;politics;voisines;i;0.3719;indéterminée;faible;faible
+6;religion_5.jpg;Ouverture d'une exposition d'arts plastiques au musée national;culture;voisines;i;-0.5151;indéterminée;faible;faible
+7;tech_1.jpg;Un salon tech présente les dernières innovations numériques;tech;meme_cat;c;1.3926;élevée;élevée;élevée
+8;culture_4.jpg;La nuit du Destin, dans les dix derniers jours du Ramadan;religion;voisines;i;0.1877;indéterminée;faible;faible
+9;finance_8.jpg;Le dinar chute face au dollar au marché parallèle;finance;meme_cat;c;2.5243;élevée;élevée;élevée
+10;religion_5.jpg;La nuit du Destin, dans les dix derniers jours du Ramadan;religion;meme_cat;c;1.1814;indéterminée;indéterminée;indéterminée
+11;finance_6.jpg;Le Parlement vote le nouveau projet de loi électorale;politics;voisines;i;1.1758;indéterminée;indéterminée;indéterminée
+12;culture_4.jpg;Récitation du Coran lors d'un concours international;religion;voisines;i;1.8486;élevée;élevée;élevée
+13;tech_7.jpg;Une nouvelle appli d'apprentissage des langues dépasse des millions de téléchargements;tech;meme_cat;c;0.2353;indéterminée;faible;faible
+14;tech_8.jpg;Faille de sécurité grave dans un système d'exploitation célèbre;tech;meme_cat;c;0.346;indéterminée;faible;faible
+15;tech_2.jpg;L'OMS met en garde contre la propagation d'un nouveau virus;medical;voisines;i;0.1339;indéterminée;faible;faible
+17;finance_2.jpg;Sommet arabe d'urgence sur les développements régionaux;politics;voisines;i;1.0563;indéterminée;indéterminée;indéterminée
+18;politics_8.jpg;Des chefs d'État signent un accord de coopération;politics;meme_cat;c;1.763;élevée;élevée;élevée
+19;sports_1.jpg;Le Maroc prépare un match décisif des qualifications du Mondial;sports;meme_cat;c;2.1799;élevée;élevée;élevée
+20;finance_8.jpg;Le FMI prévoit une amélioration de la croissance dans la région arabe;finance;meme_cat;c;1.9506;élevée;élevée;élevée
+21;tech_1.jpg;La Bourse de Riyad clôture en hausse, portée par les banques;finance;voisines;i;-0.2827;indéterminée;faible;faible
+22;culture_3.jpg;Restauration d'une forteresse de l'époque ottomane;culture;meme_cat;i;0.6909;indéterminée;indéterminée;indéterminée
+23;culture_7.jpg;Grand concert à l'Opéra;culture;meme_cat;c;2.9432;élevée;élevée;élevée
+24;finance_2.jpg;Le dinar chute face au dollar au marché parallèle;finance;meme_cat;c;2.1326;élevée;élevée;élevée
+25;religion_1.jpg;Début du pèlerinage sous un dispositif d'organisation renforcé;religion;meme_cat;c;0.3711;indéterminée;faible;faible
+26;politics_4.jpg;Hausse du pétrole et recul des bourses du Golfe;finance;voisines;i;1.3599;élevée;élevée;élevée
+28;tech_6.jpg;Une étude révèle le lien entre sommeil et maladies cardiaques;medical;voisines;i;-0.439;indéterminée;faible;faible
+29;medical_9.jpg;Lancement de la 5G dans plusieurs villes arabes;tech;voisines;i;1.3758;élevée;élevée;élevée
+30;medical_16.jpg;L'intelligence artificielle change l'avenir des métiers;tech;voisines;i;0.9064;indéterminée;indéterminée;indéterminée
+31;medical_19.jpg;Un traitement prometteur découvert pour le diabète de type 2;medical;meme_cat;c;2.526;élevée;élevée;élevée
+32;politics_2.jpg;Aramco annonce des bénéfices records au 3e trimestre;finance;voisines;i;1.7084;élevée;élevée;élevée
+33;sports_7.jpg;Le Real Madrid se qualifie pour la finale de la Ligue des champions;sports;meme_cat;c;3.0796;élevée;élevée;élevée
+34;politics_1.jpg;Sommet arabe d'urgence sur les développements régionaux;politics;meme_cat;c;0.8319;indéterminée;indéterminée;indéterminée
+35;culture_2.jpg;Parution d'un nouveau roman de l'écrivain algérien;culture;meme_cat;i;0.4555;indéterminée;indéterminée;indéterminée
+36;tech_5.jpg;Un traitement prometteur découvert pour le diabète de type 2;medical;voisines;i;0.7239;indéterminée;indéterminée;indéterminée
+37;finance_7.jpg;Une entreprise lance un smartphone avec un processeur avancé;tech;voisines;i;0.1417;indéterminée;faible;faible
+38;religion_5.jpg;Le festival du cinéma arabe honore des stars de la région;culture;voisines;i;0.0296;indéterminée;faible;faible
+39;medical_18.jpg;Une start-up invente une batterie qui se charge en quelques minutes;tech;voisines;i;0.6318;indéterminée;indéterminée;indéterminée
+40;politics_6.jpg;Hausse du pétrole et recul des bourses du Golfe;finance;voisines;i;0.1462;indéterminée;faible;faible
+42;finance_4.jpg;L'intelligence artificielle change l'avenir des métiers;tech;voisines;i;0.6745;indéterminée;indéterminée;indéterminée
+44;tech_1.jpg;Aramco annonce des bénéfices records au 3e trimestre;finance;voisines;i;1.1876;indéterminée;indéterminée;indéterminée
+45;culture_8.jpg;Les musulmans fêtent l'Aïd al-Adha;religion;voisines;i;1.1113;indéterminée;indéterminée;indéterminée

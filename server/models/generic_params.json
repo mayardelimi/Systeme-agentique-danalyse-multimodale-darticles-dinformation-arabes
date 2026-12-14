@@ -1,0 +1,10 @@
+{
+  "bias": 1.0,
+  "clip_threshold": 0.5,
+  "face_ratio": null,
+  "flat_ratio": null,
+  "bw_saturation": 0.03,
+  "n_images": 71,
+  "f1_all": 1.0,
+  "date": "2026-12-03"
+}
