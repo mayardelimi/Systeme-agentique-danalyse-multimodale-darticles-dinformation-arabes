@@ -1,4 +1,4 @@
-# Système agentique d'analyse multimodale d'articles d'information arabes
+# Miroir des Nouvelles · Multimodal agentic system for analyzing Arabic news articles
 
 MCP server (deterministic tools + local models) and a multi-agent LLM client that analyse an Arabic news article (text + image + metadata): text classification, keywords / entities / summary, image category + caption, multilingual CLIP text-image similarity, coherence decision with alerts, and a final **French JSON**.
 

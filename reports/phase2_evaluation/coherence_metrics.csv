@@ -1,4 +1,0 @@
-﻿subset,n,coherence_elevee,coherence_faible,indeterminee,contradiction_recall,note
-MUNIChus_constructed_mismatch,5,0,4,1,0.8,FN=1 (true incoherent pairs not flagged coherence_faible)
-MUNIChus_original_unverified,10,0,1,9,,Original pairs lack verified coherence ground truth (needs manual review)
-AMINA_text_only,8,0,0,8,,Expected 100% indeterminee (no images)
