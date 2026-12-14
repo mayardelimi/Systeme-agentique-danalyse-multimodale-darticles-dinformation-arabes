@@ -20,7 +20,6 @@ Le fichier est séparé par des points-virgules pour s'ouvrir correctement dans 
 import argparse
 import csv
 import random
-import re
 import sys
 from pathlib import Path
 

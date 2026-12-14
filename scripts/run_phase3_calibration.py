@@ -12,7 +12,7 @@ import json
 import random
 import sys
 import zipfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib

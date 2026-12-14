@@ -1,5 +1,4 @@
 import unittest
-from pathlib import Path
 
 from tests import support as S
 from tools import tools_text

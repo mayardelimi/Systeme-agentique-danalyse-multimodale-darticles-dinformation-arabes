@@ -4,7 +4,6 @@ real-model checks live in test_models_real.py (opt-in) and eval/ (needs real ima
 import asyncio
 import json
 import sys
-import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 

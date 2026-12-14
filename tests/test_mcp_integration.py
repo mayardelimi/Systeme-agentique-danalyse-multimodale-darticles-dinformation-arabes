@@ -8,7 +8,7 @@ try:
 except ImportError:
     HAVE_MCP = False
 
-from tests import support as S
+from tests import support as S  # noqa: F401  (puts server/ on sys.path)
 
 EXPECTED = {"ping", "get_article", "preprocess_text", "classify_text", "analyze_text", "analyze_image",
             "classify_image", "calculate_similarity", "check_coherence", "fuse_results"}

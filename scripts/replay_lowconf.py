@@ -11,7 +11,6 @@ Limite : le coût de la règle (alertes justifiées qui disparaissent) n'est mes
 publiées ; les paires de contrôle n'ont pas été enregistrées.
 """
 import csv
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path.cwd()

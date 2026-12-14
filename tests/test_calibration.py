@@ -1,5 +1,5 @@
 import unittest
-from tests import support as S  # noqa: F401
+from tests import support as S  # noqa: F401  (puts server/ on sys.path)
 from eval.calibrate_thresholds import calibrate
 
 

@@ -5,3 +5,12 @@ server/models/*.joblib
 __pycache__/
 *.py[cod]
 .venv/
+.pytest_cache/
+
+# generated evaluation outputs (traces, results, plots, contact sheets)
+eval/*.jsonl
+eval/*.json
+eval/*.csv
+eval/*.png
+eval/*.jpg
+eval/results/

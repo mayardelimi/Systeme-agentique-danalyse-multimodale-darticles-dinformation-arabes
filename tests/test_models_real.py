@@ -3,7 +3,6 @@
 Real semantic assertions on images need REAL photos in data/images/ (see docs/IMAGE_DATASET.md)."""
 import os
 import unittest
-from pathlib import Path
 
 from tests import support as S
 from tools import vision

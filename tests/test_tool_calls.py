@@ -5,7 +5,6 @@ from types import SimpleNamespace
 
 from tests import support as S
 from tests.test_agent import WorkflowBase
-from agent.agent import analyze_article
 from agent.llm import LLM
 from agent.tracing import Tracer, redact
 from eval.tool_calls import aggregate, expected_llm_tools, score_run

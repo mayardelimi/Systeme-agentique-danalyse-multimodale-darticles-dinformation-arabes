@@ -41,5 +41,5 @@ incompatible table OR CLIP < low -> `coherence_faible` + alert; otherwise `indet
 ## Changes to the original repository
 Renamed `agent/ config.yaml` -> `agent/config.yaml` (prompt YAML fixed); `builders/build_keyword_idf.py` (import + output path
 `server/models/`); `requirements.txt` cleaned; `server/server.py` (registration, image path resolved under `data/images/`, was `data/`);
-`tools_text.py` (unused `import mcp` removed); `.gitignore`. `server/stubs.py` is untouched and unused. `builders/build_corpus.py` is untouched
+`tools_text.py` (unused `import mcp` removed); `.gitignore`. `builders/build_corpus.py` is untouched
 (its normaliser duplicates `normalize_arabic`; a test checks they stay identical).

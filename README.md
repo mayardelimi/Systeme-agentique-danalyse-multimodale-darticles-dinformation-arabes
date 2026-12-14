@@ -567,7 +567,7 @@ The unit tests use fake encoders and a fake classifier (`tests/support.py`) to c
 │                              # tools_coherence, vision, common
 ├── web/                       # FastAPI app + static UI (index.html, app.js, style.css), history.py
 ├── builders/                  # build_corpus, train_classifier, build_keyword_idf
-├── eval/                      # evaluation scripts, trace.jsonl, classification plots
+├── eval/                      # evaluation scripts (outputs such as trace.jsonl are generated, not in git)
 ├── scripts/                   # model download, calibration and validation phases, UI check
 ├── notebooks/                 # train_tfidf_svc.ipynb
 ├── tests/                     # unittest / pytest suite

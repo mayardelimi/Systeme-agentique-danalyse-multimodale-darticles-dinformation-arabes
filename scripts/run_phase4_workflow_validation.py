@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "server"))
 
 from agent.agent import analyze_article, validate_final  # noqa: E402
 from agent.client import load_cfg  # noqa: E402
-from agent.guards import detect_injection, guard_synthesis  # noqa: E402
+from agent.guards import guard_synthesis  # noqa: E402
 from agent.toolbox import RegistryToolBox, ToolBox  # noqa: E402
 from agent.tracing import Tracer  # noqa: E402
 from tests import support as S  # noqa: E402

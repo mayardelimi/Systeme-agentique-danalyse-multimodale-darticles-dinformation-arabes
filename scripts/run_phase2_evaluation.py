@@ -19,14 +19,12 @@ Usage:
 import argparse
 import asyncio
 import csv
-import io
 import json
-import os
 import random
 import sys
 import time
 import zipfile
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -34,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from dotenv import load_dotenv
-from sklearn.metrics import classification_report, confusion_matrix, f1_score, precision_recall_fscore_support
+from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -375,7 +373,7 @@ def compute_and_save_reports(records: list[dict], amina_cls_data: tuple, cfg: di
         # Confusion matrix plot for AMINA
         cm = confusion_matrix(y_true_a, y_pred_a, labels=labels_a)
         fig, ax = plt.subplots(figsize=(7, 6))
-        im = ax.imshow(cm, cmap="Blues")
+        ax.imshow(cm, cmap="Blues")
         ax.set_xticks(range(len(labels_a))); ax.set_xticklabels(labels_a, rotation=45, ha="right")
         ax.set_yticks(range(len(labels_a))); ax.set_yticklabels(labels_a)
         for i in range(len(labels_a)):

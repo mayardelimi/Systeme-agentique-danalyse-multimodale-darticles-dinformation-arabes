@@ -1,10 +1,9 @@
 """Build Phase 6 academic report (.docx), presentation (.pptx), and demonstration guide (.md)."""
-import csv
 import json
 from pathlib import Path
 
 from docx import Document
-from docx.shared import Inches, Pt
+from docx.shared import Inches
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.util import Inches as PInches, Pt as PPt
